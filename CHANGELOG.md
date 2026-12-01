@@ -3,6 +3,30 @@
 Kontrak: `openapi/openapi.yaml`. Versi 1.0.0 dibekukan untuk asesmen tengah semester; setiap perubahan
 setelah versi ini dicatat di berkas ini beserta alasan dan pihak yang menyetujui.
 
+## 1.3.0 (2026-12-02), jejak audit dan penyimpanan permanen
+
+Perubahan untuk pertemuan 9 (aturan bisnis dan audit), menindaklanjuti BUG-01, BUG-02, dan T-08:
+
+- Penyimpanan permanen SQLite (`node:sqlite`, tanpa paket tambahan) dengan tabel mengikuti rancangan drawSQL:
+  `leave_requests`, `leave_attachments`, `leave_approvals`, `leave_balances`, `balance_ledgers`,
+  `leave_notifications`, ditambah `audit_events`. Data tetap ada setelah layanan dijalankan ulang (BUG-01, AU-04).
+- Header `X-Request-Id` pada setiap respons; nilai dari klien dipakai bila valid, selain itu dibuat UUID v7.
+- API-K04-13 `GET /api/v1/audit-events` (HR, COO, CEO) dengan filter `objectId`, `action`, `actorUserId`,
+  `requestId`, `from`, `to`, dan `limit`. Catatan audit tidak dapat diubah atau dihapus lewat API (BUG-02).
+- API-K04-09 riwayat saldo menambah field `actorUserId`. USAGE kini mencatat CEO yang menyetujui (sebelumnya null).
+- Perubahan data dan audit ditulis dalam satu transaksi; bila audit gagal, keduanya dibatalkan dan layanan membalas
+  `500 AUDIT_WRITE_FAILED` (AU-05). Saklar simulasi: `npm run start:audit-gagal` atau `SIMULATE_AUDIT_FAILURE=true`.
+- Cuti hamil/melahirkan dibatasi 3 bulan kalender dari tanggal mulai, dapat dikonfigurasi lewat
+  `policy.MATERNITY_MAX_MONTHS` (Q-09, T-08): `422 MATERNITY_LIMIT`.
+- Mode autentikasi `AUTH_SOURCE=f1` (INT-03): JWT HS256 dari login Kelompok 1 diverifikasi F-4, lalu employeeId dan
+  status akun diambil dari `GET /identity/accounts/{accountId}` F-1. F-1 tidak terjangkau → `503 IDENTITY_UNAVAILABLE`.
+  Mode bawaan tetap token uji seed.
+- Tanggal di luar tahun 2000 sampai 2100 atau rentang lebih dari 366 hari ditolak `400 VALIDATION_ERROR`
+  (sebelumnya tahun 9999 membuat layanan macet).
+
+Dampak bagi konsumen: semua field dan endpoint baru bersifat tambahan; konsumen versi 1.2.0 (F-3, F-5, UI) tetap
+berjalan tanpa perubahan.
+
 ## 1.2.0 (2026-11-03), integrasi API referensi karyawan Kelompok 2
 
 Perubahan untuk pertemuan 6 (integrasi API awal):

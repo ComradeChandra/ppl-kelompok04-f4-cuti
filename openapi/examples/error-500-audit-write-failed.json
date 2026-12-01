@@ -1,0 +1,4 @@
+{
+  "code": "AUDIT_WRITE_FAILED",
+  "message": "Perubahan dibatalkan karena jejak audit gagal disimpan. Tidak ada data yang berubah, silakan coba lagi."
+}

@@ -17,6 +17,17 @@ function getConfig() {
     port: Number(process.env.PORT || 3000),
     seedFile: path.resolve(__dirname, '..', process.env.SEED_FILE || 'seed/seed.json'),
     demoToday: process.env.DEMO_TODAY || null,
+    // Berkas basis data SQLite untuk penyimpanan permanen (T-03). Hapus dengan npm run reset-data untuk kembali ke seed.
+    dataFile: path.resolve(__dirname, '..', process.env.DATA_FILE || 'data/f4-cuti.db'),
+    // AU-05: simulasi kegagalan penulisan audit. Aktif dengan SIMULATE_AUDIT_FAILURE=true atau argumen --simulate-audit-failure.
+    simulateAuditFailure: process.env.SIMULATE_AUDIT_FAILURE === 'true' || process.argv.includes('--simulate-audit-failure'),
+    // Sumber autentikasi: seed (token uji) atau f1 (JWT dari login Kelompok 1, INT-03).
+    auth: {
+      source: process.env.AUTH_SOURCE || 'seed',
+      baseUrl: process.env.F1_BASE_URL || 'http://localhost:4100',
+      jwtSecret: process.env.F1_JWT_SECRET || '',
+      timeoutMs: Number(process.env.F1_TIMEOUT_MS || 3000),
+    },
     employees: {
       source: process.env.EMPLOYEE_SOURCE || 'seed',
       baseUrl: process.env.F2_BASE_URL || '',

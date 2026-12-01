@@ -27,7 +27,7 @@ async function startServer(demoToday = '2026-10-19', options = {}) {
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-    return { status: res.status, body: await res.json() };
+    return { status: res.status, body: await res.json(), headers: res.headers };
   }
   return { server, base, call, close: () => new Promise((r) => server.close(r)) };
 }

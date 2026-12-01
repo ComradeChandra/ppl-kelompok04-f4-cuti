@@ -10,23 +10,28 @@ Kelompok 2 (lihat bagian integrasi) atau mock seed; token F-1 dan hari libur F-3
 
 | Path | Isi |
 |---|---|
-| `openapi/openapi.yaml` | Kontrak OpenAPI 3.0.3 versi 1.2.0 (1.0.0 dibekukan untuk asesmen tengah semester; perubahan di `CHANGELOG.md`). |
+| `openapi/openapi.yaml` | Kontrak OpenAPI 3.0.3 versi 1.3.0 (1.0.0 dibekukan untuk asesmen tengah semester; perubahan di `CHANGELOG.md`). |
 | `openapi/examples/` | Contoh respons JSON fiktif yang sama dengan contoh di `openapi.yaml`. |
 | `CHANGELOG.md` | Riwayat perubahan kontrak dan alasannya. |
-| `src/` | Kode layanan Node.js tanpa dependensi tambahan. |
+| `src/` | Kode layanan Node.js tanpa dependensi tambahan; `src/store.js` berisi penyimpanan permanen SQLite (`node:sqlite`) dan tabel audit. |
 | `seed/seed.json` | Data fiktif: karyawan (mock F-2), token uji per peran (mock F-1), hari libur (mock F-3), saldo, dan pengajuan awal. |
 | `test/` | Uji otomatis alur utama, kasus gagal, dan API-K04-07. |
 | `scripts/demo.js` | Skrip demo alur utama minggu 4; hasilnya disimpan di `bukti/demo-log.txt`. |
 | `scripts/integrasi-f2.js` | Uji integrasi pertemuan 6 terhadap API Kelompok 2 yang berjalan; hasilnya di `bukti/p6-integrasi-f2-log.txt`. |
+| `scripts/uji-p9-audit.js` | Uji pertemuan 9 bagian audit: AU-01 s.d. AU-06 (termasuk restart proses dan simulasi audit gagal) dan T-08; hasilnya di `bukti/p9-audit-log.txt`. |
+| `scripts/integrasi-f1.js` | Uji INT-03: login di layanan Kelompok 1 lalu memakai JWT-nya di F-4; hasilnya di `bukti/p9-integrasi-f1-log.txt`. |
+| `scripts/reset-data.js` | Mengosongkan penyimpanan permanen (`npm run reset-data`) agar layanan dimulai lagi dari seed. |
 | `scripts/uji-p5.js` | Uji pertemuan 5: buat, lihat, ubah draf dan validasi VAL-01 sampai VAL-05; hasilnya di `bukti/p5-log.txt`. |
 | `bukti/` | Log dan respons mentah demo minggu 4 (`demo-*`), uji pertemuan 5 (`p5-*`), dan integrasi pertemuan 6 (`p6-*`). |
 | `.env.example` | Konfigurasi contoh untuk lingkungan lokal. |
-| `.github/workflows/check.yml` | CI: `npm ci`, `npm test`, `npm run build`, `npm run demo`, dan `npm run uji:p5` pada setiap push dan pull request. |
+| `.github/workflows/check.yml` | CI: `npm ci`, `npm test`, `npm run build`, `npm run demo`, `npm run uji:p5`, dan `npm run uji:p9` pada setiap push dan pull request. |
 
 ## Prasyarat
 
-- Node.js 22 atau lebih baru (npm terpasang bersama Node.js)
-- Database belum dipakai; data dimuat ke memori dari `seed/seed.json` setiap kali layanan dijalankan.
+- Node.js 22.13 atau lebih baru (npm terpasang bersama Node.js). Basis data memakai SQLite bawaan Node.js
+  (`node:sqlite`), sehingga tidak perlu memasang server basis data atau paket tambahan.
+- Data disimpan permanen di `data/f4-cuti.db` (dapat diubah dengan `DATA_FILE`). Saat pertama dijalankan, berkas
+  ini diisi dari `seed/seed.json`; setelah itu data tetap ada walaupun layanan dijalankan ulang.
 
 ## Menjalankan aplikasi
 
@@ -41,6 +46,35 @@ Layanan berjalan di `http://localhost:3000`. `DEMO_TODAY=2026-10-27` pada `.env`
 Kosongkan nilainya untuk memakai tanggal berjalan (Asia/Jakarta).
 
 Endpoint dasar: `GET /health` dan `GET /openapi.yaml`.
+
+Untuk kembali ke data seed (misalnya sebelum demo), hentikan layanan lalu jalankan `npm run reset-data`.
+
+## Jejak audit dan penyimpanan permanen (pertemuan 9)
+
+- Setiap perubahan penting (buat dan ubah draf, kirim, keputusan COO/CEO, pembatalan, gugur otomatis) membuat satu
+  catatan di tabel `audit_events`: `eventId`, `occurredAt`, `actorUserId`, `actorRole`, `action`, objek, nilai
+  `before`/`after` (status dan saldo), `result`, `reason`, `requestId`, dan `serviceVersion`.
+- Setiap respons membawa header `X-Request-Id`. Kirim header ini dari klien untuk menelusuri permintaan; bila tidak
+  dikirim, layanan membuat UUID v7.
+- Audit dibaca lewat `GET /api/v1/audit-events?objectId={leaveRequestId}` (HR, COO, CEO; peran lain 403). Tidak ada
+  endpoint untuk mengubah atau menghapus audit.
+- Perubahan data dan auditnya ditulis dalam satu transaksi. Bila audit gagal, semuanya dibatalkan dan layanan membalas
+  `500 AUDIT_WRITE_FAILED`. Simulasi kegagalan: `npm run start:audit-gagal` (atau `SIMULATE_AUDIT_FAILURE=true`).
+- Uji lengkap dengan restart proses: `npm run uji:p9` (hasil di `bukti/p9-audit-log.txt`).
+
+## Login Kelompok 1 (INT-03, pertemuan 9)
+
+Mode bawaan memakai token uji seed. Untuk memakai login asli layanan identitas Kelompok 1 (repo `Izra29/PPL_F1`):
+
+1. Jalankan F-1: `npm install` lalu `npm start` di repo F-1 (port 4100).
+2. Di `.env` F-4 isi `AUTH_SOURCE=f1`, `F1_BASE_URL=http://localhost:4100`, dan `F1_JWT_SECRET` sama dengan
+   `JWT_SECRET` F-1, lalu `npm start`.
+3. Login di F-1 (`POST /auth/login`), lalu pakai `accessToken` sebagai `Authorization: Bearer ...` ke F-4.
+
+F-4 memverifikasi JWT HS256 sendiri (tanpa paket tambahan), lalu mengambil `employeeId` dan status akun dari
+`GET /identity/accounts/{accountId}`. Pemetaan peran (asumsi, menunggu konfirmasi): COO→COO, CEO→CEO, ADMIN→HR,
+peran lain→EMPLOYEE. Token layanan F-3/F-5 tetap memakai token uji seed. Uji: `npm run integrasi:f1 -- --f1-sha=<SHA F-1>`
+(hasil di `bukti/p9-integrasi-f1-log.txt`).
 
 ## Menjalankan demo alur utama
 
@@ -131,8 +165,9 @@ npm run build
 ```
 
 `npm test` menguji alur utama, validasi (H-7, saldo, kelayakan, lintas tahun, bentrok tanggal, tenaga ahli,
-cuti sakit, cuti haid), transisi status (403, 409, 422), pembatalan, gugur otomatis, idempotensi, dan
-API-K04-07 (200, 400, 401, 403, 404). `npm run build` memeriksa berkas wajib, keabsahan JSON, dan
+cuti sakit, cuti haid, cuti hamil 3 bulan), transisi status (403, 409, 422), pembatalan, gugur otomatis, idempotensi,
+API-K04-07 (200, 400, 401, 403, 404), serta jejak audit, hak akses audit, penyimpanan setelah restart, dan
+rollback saat audit gagal (`test/audit.test.js`). `npm run build` memeriksa berkas wajib, keabsahan JSON, dan
 memuat aplikasi.
 
 ## Data fiktif dan akun uji (mock F-1)

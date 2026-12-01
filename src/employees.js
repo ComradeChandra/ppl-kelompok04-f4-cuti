@@ -32,6 +32,8 @@ function createEmployeeDirectory({ seed, source = 'seed', baseUrl = '', token = 
     };
   }
 
+  // INTEGRASI-K2 Mode f2: data karyawan diambil dari API-K02-17 milik Kelompok 2 (INT-01).
+  // Hasilnya dipetakan: namaLengkap → displayName, statusKerja → employmentType (STATUS_MAP).
   const root = baseUrl.replace(/\/+$/, '');
   return {
     mode: 'f2',
@@ -50,11 +52,14 @@ function createEmployeeDirectory({ seed, source = 'seed', baseUrl = '', token = 
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (err) {
+        // INTEGRASI-K2 Layanan Kelompok 2 tidak dapat dihubungi atau melewati batas waktu → 503, pengajuan tidak disimpan.
         trace('-', `gagal terhubung: ${err.name}`);
         throw new ReferenceError503('Layanan referensi karyawan (Kelompok 2) tidak dapat dihubungi. Coba lagi beberapa saat.');
       }
       trace(res.status);
+      // INTEGRASI-K2 404 dari Kelompok 2 → karyawan tidak ditemukan (404 EMPLOYEE_NOT_FOUND di F-4, pesan diseragamkan INT-06).
       if (res.status === 404) return null;
+      // INTEGRASI-K2 Token F-4 ditolak Kelompok 2 → 503, karena masalahnya ada pada akses antarlayanan, bukan pada pengguna.
       if (res.status === 401 || res.status === 403) {
         throw new ReferenceError503('Layanan referensi karyawan (Kelompok 2) menolak akses layanan F-4. Hubungi admin sistem.');
       }

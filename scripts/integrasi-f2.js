@@ -4,6 +4,8 @@
 // npx tsx src/app.ts, port 8080), lalu: npm run integrasi:f2
 // Variabel: F2_BASE_URL (bawaan http://localhost:8080), F2_TOKEN (bawaan token-coo).
 // Hasil: bukti/p6-integrasi-f2-log.txt dan bukti/p6-integrasi-f2-responses.json.
+// Uji ulang dengan versi F-2 lain (pertemuan 9): catat SHA F-2 dan simpan ke berkas bukti terpisah, contoh:
+//   npm run integrasi:f2 -- --f2-sha=c8cac72 --bukti=p9   → bukti/p9-integrasi-f2-log.txt
 const fs = require('node:fs');
 const path = require('node:path');
 const { startServer } = require('../test/helpers');
@@ -11,6 +13,9 @@ const { startServer } = require('../test/helpers');
 const F2 = (process.env.F2_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
 const F2_TOKEN = process.env.F2_TOKEN || 'token-coo';
 const DEMO = '2026-11-03';
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
+const F2_SHA = arg('f2-sha') || process.env.F2_SHA || '(tidak dicatat)';
+const PREFIX = (arg('bukti') || 'p6').replace(/[^a-z0-9]/gi, '');
 const { version } = require('../package.json');
 const SANDY = '01929b4a-5f10-7a22-9d44-3c8f1b2e7a90';
 const lines = [];
@@ -47,8 +52,8 @@ async function step(s, no, title, method, url, token, body, expect) {
   const s = await startServer(DEMO, { employees: live });
   const draft = { leaveType: 'ANNUAL', startDate: '2026-11-23', endDate: '2026-11-24', reason: 'Urusan keluarga', submit: false };
 
-  log('UJI INTEGRASI PERTEMUAN 6: LAYANAN F-4 (KONSUMEN) → API REFERENSI KARYAWAN KELOMPOK 2 (PRODUSEN)');
-  log(`Produsen: ${F2} API-K02-17 GET /api/v1/referensi/sdm/{employeeId} (OpenAPI F-2 1.1.0, repo derrwnd/PPL-F-2)`);
+  log(`UJI INTEGRASI ${PREFIX === 'p6' ? 'PERTEMUAN 6' : `ULANG ${PREFIX.toUpperCase()}`}: LAYANAN F-4 (KONSUMEN) → API REFERENSI KARYAWAN KELOMPOK 2 (PRODUSEN)`);
+  log(`Produsen: ${F2} API-K02-17 GET /api/v1/referensi/sdm/{employeeId} (repo derrwnd/PPL-F-2, commit ${F2_SHA})`);
   log(`Konsumen: layanan F-4 kontrak ${version}, EMPLOYEE_SOURCE=f2, token layanan ke F-2: Bearer *** | Tanggal demo: ${DEMO}`);
   log(`Dijalankan: ${new Date().toISOString()} | Node ${process.version}`);
   log('Data uji F-2: Sandy Walsh 01929b4a-5f10-7a22-9d44-3c8f1b2e7a90 (karyawan), Rina Maharani 01a1598a-6356-7933-8239-589944b35d30 (kontrak)');
@@ -80,9 +85,9 @@ async function step(s, no, title, method, url, token, body, expect) {
 
   const dir = path.join(__dirname, '..', 'bukti');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'p6-integrasi-f2-responses.json'), `${JSON.stringify(responses, null, 2)}\n`);
+  fs.writeFileSync(path.join(dir, `${PREFIX}-integrasi-f2-responses.json`), `${JSON.stringify(responses, null, 2)}\n`);
   const ok = responses.length === 13 && !process.exitCode;
   log(ok ? 'HASIL: 13 langkah sesuai harapan.' : 'HASIL: ADA LANGKAH YANG TIDAK SESUAI HARAPAN, periksa tanda DIHARAPKAN di atas.');
-  fs.writeFileSync(path.join(dir, 'p6-integrasi-f2-log.txt'), `${lines.join('\n')}\n`);
-  console.log('Log integrasi disimpan di bukti/p6-integrasi-f2-log.txt');
+  fs.writeFileSync(path.join(dir, `${PREFIX}-integrasi-f2-log.txt`), `${lines.join('\n')}\n`);
+  console.log(`Log integrasi disimpan di bukti/${PREFIX}-integrasi-f2-log.txt`);
 })();
