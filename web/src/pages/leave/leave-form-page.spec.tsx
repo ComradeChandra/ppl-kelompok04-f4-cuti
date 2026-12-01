@@ -91,4 +91,20 @@ describe('LeaveFormPage', () => {
     expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Alasan/)).toHaveValue('Menghadiri pernikahan saudara')
   })
+
+  it('menawarkan Coba lagi saat layanan referensi karyawan Kelompok 2 tidak terjangkau (503, T-06)', async () => {
+    const message = 'Layanan referensi karyawan (Kelompok 2) tidak dapat dihubungi. Coba lagi beberapa saat.'
+    const calls = serve({ ...BASE, 'POST /api/v1/leave-requests': { status: 503, body: { code: 'REFERENCE_UNAVAILABLE', message } } })
+    renderForm()
+    await fillValid()
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan draf' }))
+
+    const banner = await screen.findByRole('alert')
+    expect(banner).toHaveTextContent(message)
+    expect(banner).toHaveAttribute('data-error-code', 'REFERENCE_UNAVAILABLE')
+    await userEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
+    const posts = calls.filter((c) => c.key === 'POST /api/v1/leave-requests')
+    expect(posts).toHaveLength(2)
+    expect(screen.getByLabelText(/Alasan/)).toHaveValue('Menghadiri pernikahan saudara')
+  })
 })
