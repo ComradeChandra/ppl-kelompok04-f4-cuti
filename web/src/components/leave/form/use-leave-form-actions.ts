@@ -15,6 +15,8 @@ const SENT_MESSAGE: Partial<Record<LeaveStatus, string>> = {
 }
 
 const NETWORK_MESSAGE = 'Pengajuan gagal dikirim. Periksa koneksi lalu coba lagi.'
+// Layanan referensi karyawan mati: pesan layanan lebih tepat daripada pesan koneksi umum.
+const retryMessage = (err: unknown) => (errorCode(err) === 'REFERENCE_UNAVAILABLE' ? errorMessage(err) : NETWORK_MESSAGE)
 const draftSavedMessage = (days: number) => `Draf tersimpan (${days} hari kerja). Draf belum dikirim ke COO.`
 
 export type PendingAction = 'save' | 'submit' | null
@@ -40,7 +42,7 @@ export function useLeaveFormActions(form: LeaveForm) {
     } catch (err) {
       const fieldErrors = err instanceof ApiError ? errorsForApiError(err) : null
       if (fieldErrors) form.setErrors(fieldErrors)
-      else if (isConnectionError(err)) notify('error', NETWORK_MESSAGE, { code: errorCode(err), action: { label: 'Coba lagi', onClick: retry } })
+      else if (isConnectionError(err)) notify('error', retryMessage(err), { code: errorCode(err), action: { label: 'Coba lagi', onClick: retry } })
       else notify('error', errorMessage(err), { code: errorCode(err) })
     } finally {
       setPending(null)

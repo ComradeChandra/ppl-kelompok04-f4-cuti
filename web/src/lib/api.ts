@@ -62,9 +62,12 @@ export function errorMessage(err: unknown, fallback = 'Terjadi kesalahan. Coba l
   return err instanceof ApiError ? err.message : fallback
 }
 
-// Gagal karena jaringan atau layanan tidak terjangkau: pengguna bisa mencoba lagi dengan isian yang sama.
+// Gagal karena jaringan atau layanan tidak terjangkau, termasuk layanan referensi karyawan Kelompok 2 (503
+// REFERENCE_UNAVAILABLE): pengguna bisa mencoba lagi dengan isian yang sama.
+const RETRYABLE = ['NETWORK_ERROR', 'API_UNAVAILABLE', 'REFERENCE_UNAVAILABLE']
+
 export function isConnectionError(err: unknown) {
-  return err instanceof ApiError && (err.code === 'NETWORK_ERROR' || err.code === 'API_UNAVAILABLE')
+  return err instanceof ApiError && RETRYABLE.includes(err.code)
 }
 
 export const errorCode = (err: unknown) => (err instanceof ApiError ? err.code : undefined)
