@@ -5,6 +5,9 @@ const { createClock } = require('./clock');
 const D = require('./dates');
 const { UUID_V7, UUID_ANY, EXTERNAL_ID, uuidv7 } = require('./ids');
 const { createEmployeeDirectory } = require('./employees');
+const { openStore, AuditWriteError } = require('./store');
+const { createAuthenticator, AuthError } = require('./auth');
+const SERVICE_VERSION = require('../package.json').version;
 
 const OPENAPI_FILE = path.join(__dirname, '..', 'openapi', 'openapi.yaml');
 const LEAVE_TYPES = ['ANNUAL', 'SICK', 'MENSTRUAL', 'MATERNITY'];
@@ -13,6 +16,8 @@ const ACTIVE = ['PENDING_COO', 'PENDING_CEO', 'APPROVED'];
 const BLOCKING = ['DRAFT', ...ACTIVE]; // status yang dihitung untuk bentrok tanggal
 const EDITABLE = ['leaveType', 'startDate', 'endDate', 'reason', 'attachmentIds'];
 const PENDING = ['PENDING_COO', 'PENDING_CEO'];
+const AUDIT_READERS = ['HR', 'COO', 'CEO'];
+const REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
 
 class ApiError extends Error {
   constructor(status, code, message) {
@@ -51,21 +56,54 @@ function createApp(seedFile, options = {}) {
   const holidays = new Set(seed.holidays.map((h) => h.date)); // mock kalender F-3
   // Referensi karyawan Kelompok 2: mock dari seed atau API nyata F-2 (EMPLOYEE_SOURCE=f2).
   const directory = options.employeeDirectory || createEmployeeDirectory({ seed, ...(options.employees || {}) });
-  // Data F-4 disimpan di memori dan selalu dimuat ulang dari seed saat layanan dijalankan.
-  const requests = structuredClone(seed.leaveRequests);
-  const balances = structuredClone(seed.balances);
-  const ledger = structuredClone(seed.ledger);
-  const notifications = [];
+  // ALUR-DATA Penyimpanan permanen (T-03, BUG-01): SQLite di src/store.js, tabel mengikuti rancangan drawSQL + audit_events.
+  // Saat pertama dijalankan, basis data diisi dari seed/seed.json; setelah itu data dibaca dari basis data sehingga tetap ada
+  // setelah layanan dijalankan ulang (AU-04). Lokasi berkas: DATA_FILE (bawaan data/f4-cuti.db); npm run reset-data mengosongkannya.
+  // Tanpa options.dataFile (uji otomatis dan skrip demo) basis data dibuat di memori agar setiap uji mulai dari seed yang sama.
+  const store = openStore(options.dataFile || ':memory:');
+  if (store.isEmpty()) {
+    store.seedWith({ requests: seed.leaveRequests, balances: seed.balances, ledger: seed.ledger, notifications: [] }, new Date().toISOString());
+  }
+  const loaded = store.load();
+  const requests = loaded.requests;
+  const balances = loaded.balances;
+  const ledger = loaded.ledger;
+  const notifications = loaded.notifications;
+  const stamps = [store.latestAuditTime(), ...requests.flatMap((r) => [r.createdAt, r.updatedAt, r.cancelledAt, ...r.decisions.map((d) => d.decidedAt)]),
+    ...ledger.map((e) => e.createdAt), ...notifications.map((n) => n.createdAt)].filter(Boolean).sort();
+  clock.advancePast?.(stamps[stamps.length - 1]);
+  // AU-05: saklar simulasi kegagalan penulisan audit (opsi simulateAuditFailure atau npm run start:audit-gagal).
+  const auditFails = typeof options.simulateAuditFailure === 'function' ? options.simulateAuditFailure : () => Boolean(options.simulateAuditFailure);
 
   const newId = () => uuidv7(new Date(clock.nowIso()).getTime());
 
-  // ---------- autentikasi (mock F-1) ----------
-  function auth(req) {
-    const m = (req.headers.authorization || '').match(/^Bearer (.+)$/);
-    const account = m && seed.testTokens[m[1]];
-    if (!account) fail(401, 'UNAUTHORIZED', 'Sesi berakhir, silakan login kembali.');
-    return account;
+  // ---------- jejak audit (BUG-02) ----------
+  // ALUR-AUDIT Setiap perubahan penting membuat satu catatan audit: eventId, waktu, pelaku dan perannya, aksi, objek,
+  // nilai sebelum/sesudah, hasil, alasan, X-Request-Id, dan versi layanan. Catatan ditulis bersama perubahan datanya
+  // dalam satu transaksi (lihat handler di bawah); tidak ada endpoint untuk mengubah atau menghapus audit.
+  let ctx = null; // konteks permintaan yang sedang diproses (diproses satu per satu, lihat antrean di handler)
+  function audit(action, r, before, after, reason = null) {
+    ctx.events.push({
+      eventId: newId(), occurredAt: clock.nowIso(), actorUserId: ctx.actor ? ctx.actor.userId : null,
+      actorRole: ctx.actor ? ctx.actor.role : 'SYSTEM', action, objectType: 'LEAVE_REQUEST', objectId: r.leaveRequestId,
+      before, after, result: 'SUCCESS', reason, requestId: ctx.requestId, serviceVersion: SERVICE_VERSION,
+    });
   }
+  // Nilai yang dibandingkan sebelum/sesudah: status pengajuan dan, untuk cuti tahunan, saldo pemohon pada tahun tersebut.
+  function stateOf(r) {
+    const out = { status: r.status, leaveType: r.leaveType, startDate: r.startDate, endDate: r.endDate, workingDays: r.workingDays };
+    if (r.leaveType === 'ANNUAL') {
+      const b = getBalance(r.employeeId, yearOf(r.startDate));
+      if (b) Object.assign(out, { remainingDays: b.remainingDays, usedDays: b.usedDays });
+    }
+    return out;
+  }
+
+  // ---------- autentikasi (src/auth.js) ----------
+  // ALUR-1 Autentikasi: mode seed memakai token uji di seed (pengganti login Kelompok 1); mode f1 (AUTH_SOURCE=f1)
+  // memverifikasi JWT dari login Kelompok 1 lalu mengambil employeeId dari GET /identity/accounts/{accountId} (INT-03).
+  // Token tidak ada atau tidak sah → 401 UNAUTHORIZED. Peran akun (EMPLOYEE, COO, CEO, HR) menentukan hak akses.
+  const authenticator = options.authenticator || createAuthenticator({ seed, ...(options.auth || {}) });
   const forbid = (msg = 'Anda tidak memiliki akses ke data ini.') => fail(403, 'FORBIDDEN', msg);
 
   // ---------- aturan bantu ----------
@@ -85,12 +123,16 @@ function createApp(seedFile, options = {}) {
       .filter((r) => r.employeeId === employeeId && r.leaveType === 'ANNUAL' && PENDING.includes(r.status) && yearOf(r.startDate) === year)
       .reduce((s, r) => s + r.workingDays, 0);
   }
+  // ALUR-9 Saldo: mengubah saldo terpakai/sisa dan mencatat mutasinya ke riwayat (ledger).
+  // Dipanggil saat cuti tahunan disetujui (USAGE, saldo berkurang) dan saat cuti yang sudah disetujui dibatalkan (REFUND).
   function changeBalance(employeeId, year, delta, entryType, leaveRequestId, actorUserId) {
     const b = getBalance(employeeId, year);
     if (!b) fail(422, 'INSUFFICIENT_BALANCE', 'Saldo cuti tahunan belum tersedia.');
     b.usedDays -= delta;
     b.remainingDays += delta;
-    ledger.push({ entryId: newId(), employeeId, year, leaveRequestId, entryType, changeDays: delta, reason: null, actorUserId, createdAt: clock.nowIso() });
+    const entryId = newId();
+    ledger.push({ entryId, employeeId, year, leaveRequestId, entryType, changeDays: delta, reason: null, actorUserId, createdAt: clock.nowIso() });
+    return entryId;
   }
   function notify(recipientUserId, leaveRequestId, type) {
     if (!recipientUserId) return;
@@ -107,7 +149,9 @@ function createApp(seedFile, options = {}) {
     for (const r of requests) {
       const submittedOn = r.submittedOn || r.createdAt.slice(0, 10);
       if (PENDING.includes(r.status) && r.startDate <= today && submittedOn < r.startDate) {
+        const before = stateOf(r);
         r.status = 'EXPIRED';
+        audit('LEAVE_EXPIRED', r, before, stateOf(r), 'Belum diputus sampai tanggal mulai (Q-11).');
         r.updatedAt = clock.nowIso();
         notify(userIdOf(r.employeeId), r.leaveRequestId, 'EXPIRED');
       }
@@ -143,6 +187,7 @@ function createApp(seedFile, options = {}) {
     if (!r) fail(404, 'LEAVE_REQUEST_NOT_FOUND', 'Pengajuan cuti tidak ditemukan.');
     return r;
   }
+  // ALUR-HAK Hak melihat pengajuan: pemilik dan HR selalu boleh; COO/CEO hanya pengajuan pada tahapnya atau yang pernah diputusnya.
   function canRead(account, r) {
     if (account.role === 'HR' || account.employeeId === r.employeeId) return true;
     if (r.status === 'DRAFT') return false;
@@ -207,6 +252,8 @@ function createApp(seedFile, options = {}) {
   }
 
   // ---------- validasi bersama untuk buat, ubah draf, dan kirim draf ----------
+  // ALUR-2 Data pemohon diambil dari referensi karyawan (seed atau API Kelompok 2, lihat src/employees.js).
+  // Karyawan tidak ditemukan → 404; tenaga ahli → 403 (Q-02); status kerja lain seperti kontrak → 403 (INT-07).
   async function requesterOf(account) {
     if (!account.employeeId) forbid();
     const emp = await directory.get(account.employeeId);
@@ -217,11 +264,15 @@ function createApp(seedFile, options = {}) {
     return emp;
   }
 
+  // ALUR-3 Validasi isian: jenis cuti, format tanggal, urutan tanggal, alasan 1-500 karakter, lampiran → 400 VALIDATION_ERROR.
   function checkFields(f) {
     const attachmentIds = f.attachmentIds ?? [];
     if (!LEAVE_TYPES.includes(f.leaveType)) fail(400, 'VALIDATION_ERROR', 'leaveType wajib salah satu dari ANNUAL, SICK, MENSTRUAL, MATERNITY.');
     if (!D.isValidDate(f.startDate) || !D.isValidDate(f.endDate)) fail(400, 'VALIDATION_ERROR', 'Format tanggal harus YYYY-MM-DD.');
     if (f.endDate < f.startDate) fail(400, 'VALIDATION_ERROR', 'Tanggal akhir tidak boleh sebelum tanggal mulai. Perbaiki tanggal akhir.');
+    // Batas wajar tanggal: mencegah tahun di luar 2000-2100 (misalnya 9999) dan rentang yang sangat panjang membebani hitungan hari kerja.
+    if (f.startDate < '2000-01-01' || f.endDate > '2100-12-31') fail(400, 'VALIDATION_ERROR', 'Tanggal harus berada di antara tahun 2000 dan 2100.');
+    if (D.daysInclusive(f.startDate, f.endDate) > 366) fail(400, 'VALIDATION_ERROR', 'Rentang tanggal cuti maksimal 366 hari.');
     if (typeof f.reason !== 'string' || f.reason.trim().length === 0 || f.reason.length > 500) {
       fail(400, 'VALIDATION_ERROR', 'Alasan cuti wajib diisi (1-500 karakter).');
     }
@@ -230,6 +281,9 @@ function createApp(seedFile, options = {}) {
     }
   }
 
+  // ALUR-4 Aturan cuti (inti backend). Cuti tahunan: masa kerja 12 bulan (Q-01) → 422 NOT_ELIGIBLE;
+  // paling lambat 7 hari kerja sebelum mulai (Q-05) → 422 DEADLINE_H7; saldo tersedia = sisa - pending → 422 INSUFFICIENT_BALANCE.
+  // Semua jenis: tanggal bertumpuk dengan pengajuan lain → 409 DATE_OVERLAP. Hari kerja tidak menghitung Sabtu, Minggu, dan hari libur.
   // Aturan bisnis cuti. excludeId dipakai saat mengubah atau mengirim draf agar draf itu sendiri tidak dihitung bentrok.
   function checkRules(emp, f, excludeId = null) {
     const { leaveType, startDate, endDate } = f;
@@ -254,6 +308,12 @@ function createApp(seedFile, options = {}) {
     if (['SICK', 'MATERNITY'].includes(leaveType) && attachmentIds.length === 0) {
       fail(422, 'ATTACHMENT_REQUIRED', leaveType === 'SICK' ? 'Surat dokter wajib dilampirkan.' : 'Surat keterangan dokter/bidan wajib dilampirkan.');
     }
+    // T-08: cuti hamil/melahirkan paling lama MATERNITY_MAX_MONTHS bulan kalender (bawaan 3 bulan, Q-09), dihitung dari tanggal mulai.
+    if (leaveType === 'MATERNITY') {
+      const months = policy.MATERNITY_MAX_MONTHS ?? 3;
+      const lastDay = D.addDays(D.addMonthsClamped(startDate, months), -1);
+      if (endDate > lastDay) fail(422, 'MATERNITY_LIMIT', `Cuti hamil/melahirkan maksimal ${months} bulan, sehingga tanggal akhir paling lambat ${lastDay}.`);
+    }
     if (leaveType === 'SICK' && today > D.addWorkingDays(endDate, policy.SICK_BACKDATE_MAX_WORKDAYS, holidays)) {
       fail(422, 'SICK_BACKDATE_LIMIT', 'Cuti sakit susulan diajukan paling lambat 3 hari kerja setelah kembali bekerja.');
     }
@@ -272,6 +332,7 @@ function createApp(seedFile, options = {}) {
     return wd;
   }
 
+  // ALUR-5 Pengajuan dikirim ke persetujuan: status awal ditentukan peran pengaju dan jenis cuti (Q-08, Q-10).
   // Status awal saat dikirim: PENDING_COO; pengaju COO → PENDING_CEO; cuti CEO dan cuti haid → APPROVED.
   function sendForApproval(account, r) {
     let status = 'PENDING_COO';
@@ -279,13 +340,17 @@ function createApp(seedFile, options = {}) {
     if (account.role === 'CEO' || r.leaveType === 'MENSTRUAL') status = 'APPROVED';
     r.status = status;
     r.submittedOn = clock.today();
-    if (status === 'APPROVED' && r.leaveType === 'ANNUAL') changeBalance(r.employeeId, yearOf(r.startDate), -r.workingDays, 'USAGE', r.leaveRequestId, null);
+    let ledgerEntryId = null;
+    if (status === 'APPROVED' && r.leaveType === 'ANNUAL') ledgerEntryId = changeBalance(r.employeeId, yearOf(r.startDate), -r.workingDays, 'USAGE', r.leaveRequestId, account.userId);
     if (r.leaveType === 'MENSTRUAL') notify(userOfRole('COO'), r.leaveRequestId, 'MENSTRUAL_NOTICE');
     else if (status === 'PENDING_COO') notify(userOfRole('COO'), r.leaveRequestId, 'SUBMITTED');
     else if (status === 'PENDING_CEO') notify(userOfRole('CEO'), r.leaveRequestId, 'SUBMITTED');
+    return ledgerEntryId;
   }
 
   // ---------- API-K04-03 ----------
+  // ALUR-6 POST /api/v1/leave-requests: urutan ALUR-2 → ALUR-3 → ALUR-4 → simpan.
+  // submit=false disimpan sebagai DRAFT; selain itu langsung dikirim (ALUR-5). Idempotency-Key mencegah pengajuan ganda.
   async function createLeaveRequest(account, body, idemKey) {
     const emp = await requesterOf(account);
     if (idemKey !== undefined) {
@@ -304,11 +369,17 @@ function createApp(seedFile, options = {}) {
       createdAt: now, updatedAt: now, cancelledAt: null, decisions: [],
     };
     requests.push(r);
-    if (f.submit !== false) sendForApproval(account, r);
+    if (f.submit === false) {
+      audit('LEAVE_DRAFT_CREATED', r, null, stateOf(r));
+    } else {
+      const ledgerEntryId = sendForApproval(account, r);
+      audit(r.status === 'APPROVED' ? 'LEAVE_AUTO_APPROVED' : 'LEAVE_SUBMITTED', r, null, { ...stateOf(r), ledgerEntryId });
+    }
     return [201, createdView(r)];
   }
 
   // ---------- API-K04-11: ubah draf ----------
+  // ALUR-7 PATCH draf: hanya pemilik dan hanya selama DRAFT (selain itu 409); aturan ALUR-4 diperiksa ulang.
   async function updateDraft(account, id, body) {
     const r = findRequest(id);
     if (r.employeeId !== account.employeeId) forbid();
@@ -322,23 +393,32 @@ function createApp(seedFile, options = {}) {
     checkFields(merged);
     const wd = checkRules(emp, merged, r.leaveRequestId);
     // Semua pemeriksaan lolos; baru sekarang data ditulis sehingga penolakan tidak meninggalkan perubahan sebagian.
+    const before = stateOf(r);
     Object.assign(r, { leaveType: merged.leaveType, startDate: merged.startDate, endDate: merged.endDate, reason: merged.reason.trim(), attachmentIds: merged.attachmentIds, workingDays: wd, updatedAt: clock.nowIso() });
+    audit('LEAVE_DRAFT_UPDATED', r, before, stateOf(r));
     return [200, detail(r)];
   }
 
   // ---------- API-K04-12: kirim draf ----------
+  // ALUR-7b Kirim draf: aturan diperiksa ulang terhadap tanggal hari ini, sehingga draf lama tidak lolos aturan H-7.
   async function submitDraft(account, id) {
     const r = findRequest(id);
     if (r.employeeId !== account.employeeId) forbid();
     if (r.status !== 'DRAFT') fail(409, 'INVALID_STATE', 'Pengajuan ini sudah dikirim.');
     const emp = await requesterOf(account);
-    r.workingDays = checkRules(emp, r, r.leaveRequestId);
+    const wd = checkRules(emp, r, r.leaveRequestId);
+    const before = stateOf(r);
+    r.workingDays = wd;
     r.updatedAt = clock.nowIso();
-    sendForApproval(account, r);
+    const ledgerEntryId = sendForApproval(account, r);
+    audit(r.status === 'APPROVED' ? 'LEAVE_AUTO_APPROVED' : 'LEAVE_SUBMITTED', r, before, { ...stateOf(r), ledgerEntryId });
     return [200, createdView(r)];
   }
 
   // ---------- API-K04-04 ----------
+  // ALUR-8 Persetujuan dua tahap: hanya COO/CEO, tidak boleh memutus pengajuan sendiri (403),
+  // harus sesuai tahapnya (409 INVALID_STATE). COO setuju → PENDING_CEO; CEO setuju → APPROVED dan saldo dipotong (ALUR-9).
+  // Penolakan wajib beralasan (422 REASON_REQUIRED) dan status menjadi REJECTED.
   function decideLeaveRequest(account, id, body) {
     if (!['COO', 'CEO'].includes(account.role)) forbid();
     const { decision, reason } = body || {};
@@ -360,17 +440,22 @@ function createApp(seedFile, options = {}) {
     }
     const decidedAt = clock.nowIso();
     const cleanReason = decision === 'REJECT' ? reason.trim() : null;
-    r.decisions.push({ approvalId: newId(), stage, decision, approverUserId: account.userId, reason: cleanReason, decidedAt });
+    const before = stateOf(r);
+    const approvalId = newId();
+    r.decisions.push({ approvalId, stage, decision, approverUserId: account.userId, reason: cleanReason, decidedAt });
     if (decision === 'REJECT') r.status = 'REJECTED';
     else r.status = stage === 'COO' ? 'PENDING_CEO' : 'APPROVED';
     r.updatedAt = decidedAt;
-    if (r.status === 'APPROVED' && r.leaveType === 'ANNUAL') changeBalance(r.employeeId, year, -r.workingDays, 'USAGE', r.leaveRequestId, null);
+    let ledgerEntryId = null;
+    if (r.status === 'APPROVED' && r.leaveType === 'ANNUAL') ledgerEntryId = changeBalance(r.employeeId, year, -r.workingDays, 'USAGE', r.leaveRequestId, account.userId);
+    audit(`LEAVE_${decision === 'REJECT' ? 'REJECTED' : 'APPROVED'}_${stage}`, r, before, { ...stateOf(r), approvalId, ledgerEntryId }, cleanReason);
     if (r.status === 'PENDING_CEO') notify(userOfRole('CEO'), r.leaveRequestId, 'SUBMITTED');
     else notify(userIdOf(r.employeeId), r.leaveRequestId, r.status);
     return [200, { leaveRequestId: r.leaveRequestId, status: r.status, stage, decidedBy: account.userId, decidedAt, reason: cleanReason }];
   }
 
   // ---------- API-K04-05 ----------
+  // ALUR-10 Pembatalan oleh pemilik sebelum tanggal mulai; jika sudah APPROVED, saldo dikembalikan (REFUND).
   function cancelLeaveRequest(account, id) {
     const r = findRequest(id);
     if (r.employeeId !== account.employeeId) forbid();
@@ -378,14 +463,19 @@ function createApp(seedFile, options = {}) {
       fail(409, 'INVALID_STATE', 'Pengajuan tidak dapat dibatalkan karena status sudah final atau tanggal mulai sudah lewat.');
     }
     const wasApproved = r.status === 'APPROVED';
+    const before = stateOf(r);
     r.status = 'CANCELLED';
     r.cancelledAt = clock.nowIso();
     r.updatedAt = r.cancelledAt;
-    if (wasApproved && r.leaveType === 'ANNUAL') changeBalance(r.employeeId, yearOf(r.startDate), r.workingDays, 'REFUND', r.leaveRequestId, account.userId);
+    let ledgerEntryId = null;
+    if (wasApproved && r.leaveType === 'ANNUAL') ledgerEntryId = changeBalance(r.employeeId, yearOf(r.startDate), r.workingDays, 'REFUND', r.leaveRequestId, account.userId);
+    audit('LEAVE_CANCELLED', r, before, { ...stateOf(r), ledgerEntryId });
     return [200, { leaveRequestId: r.leaveRequestId, status: r.status, cancelledAt: r.cancelledAt }];
   }
 
   // ---------- API-K04-07 ----------
+  // ALUR-11 API untuk kelompok lain (Kelompok 3 kehadiran, Kelompok 5 payroll): daftar cuti APPROVED pada rentang tanggal.
+  // workingDaysInRange ditambahkan atas masukan Kelompok 5 dan diuji bersama Kelompok 5 pada 9 November.
   async function getLeaveStatus(account, url) {
     if (!['SERVICE_F3', 'SERVICE_F5'].includes(account.role)) forbid();
     const employeeId = url.searchParams.get('employeeId');
@@ -424,8 +514,29 @@ function createApp(seedFile, options = {}) {
     const year = parseYear(url);
     const items = ledger.filter((e) => e.employeeId === employeeId && e.year === year)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map(({ entryId, entryType, changeDays, leaveRequestId, reason, createdAt }) => ({ entryId, entryType, changeDays, leaveRequestId, reason, createdAt }));
+      .map(({ entryId, entryType, changeDays, leaveRequestId, reason, actorUserId, createdAt }) => ({ entryId, entryType, changeDays, leaveRequestId, reason, actorUserId: actorUserId ?? null, createdAt }));
     return [200, { employeeId, year, items }];
+  }
+
+  // ---------- API-K04-13: baca jejak audit ----------
+  // ALUR-AUDIT-BACA Hanya HR, COO, dan CEO (selain itu 403). Filter: objectId, action, actorUserId, requestId, from, to (YYYY-MM-DD), limit.
+  function listAuditEvents(account, url) {
+    if (!AUDIT_READERS.includes(account.role)) forbid('Jejak audit hanya dapat dibuka oleh HR, COO, dan CEO.');
+    const q = (k) => url.searchParams.get(k) || undefined;
+    const objectId = q('objectId');
+    if (objectId && !UUID_V7.test(objectId)) fail(400, 'VALIDATION_ERROR', 'objectId harus berformat UUID v7.');
+    const from = q('from');
+    const to = q('to');
+    if ((from && !D.isValidDate(from)) || (to && !D.isValidDate(to))) fail(400, 'VALIDATION_ERROR', 'Format tanggal harus YYYY-MM-DD.');
+    if (from && to && to < from) fail(400, 'INVALID_DATE_RANGE', 'Tanggal to tidak boleh sebelum from.');
+    const limitRaw = q('limit');
+    const limit = limitRaw === undefined ? 50 : Number(limitRaw);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 200) fail(400, 'VALIDATION_ERROR', 'limit harus bilangan 1-200.');
+    const items = store.listAudit({
+      objectId, action: q('action'), actorUserId: q('actorUserId'), requestId: q('requestId'),
+      from: from ? `${from}T00:00:00Z` : undefined, to: to ? `${D.addDays(to, 1)}T00:00:00Z` : undefined, limit,
+    });
+    return [200, { items }];
   }
 
   // ---------- API-K04-10 ----------
@@ -445,6 +556,8 @@ function createApp(seedFile, options = {}) {
   }
 
   // ---------- router ----------
+  // ALUR-0 Daftar seluruh endpoint API F-4: metode HTTP, pola alamat, dan fungsi yang menangani.
+  // Kontrak lengkapnya ada di openapi/openapi.yaml (versi 1.3.0).
   const routes = [
     ['GET', /^\/api\/v1\/leave-balances\/([^/]+)$/, (a, m, url) => getLeaveBalance(a, m[1], url)],
     ['GET', /^\/api\/v1\/leave-balances\/([^/]+)\/ledger$/, (a, m, url) => listBalanceLedger(a, m[1], url)],
@@ -458,34 +571,88 @@ function createApp(seedFile, options = {}) {
     ['GET', /^\/api\/v1\/leave-status$/, (a, m, url) => getLeaveStatus(a, url)],
     ['GET', /^\/api\/v1\/leave-notifications$/, (a, m, url) => listNotifications(a, url)],
     ['POST', /^\/api\/v1\/leave-notifications\/([^/]+)\/read$/, (a, m) => markNotificationRead(a, m[1])],
+    ['GET', /^\/api\/v1\/audit-events$/, (a, m, url) => listAuditEvents(a, url)],
   ];
 
-  function send(res, status, body) {
-    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  function send(res, status, body, requestId) {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'X-Request-Id': requestId });
     res.end(JSON.stringify(body));
+  }
+
+  // Data bisnis di memori yang disalin sebelum permintaan diproses, untuk dipulihkan bila penyimpanan gagal.
+  const snapshot = () => structuredClone({ requests, balances, ledger, notifications });
+  function restore(snap) {
+    requests.splice(0, requests.length, ...snap.requests);
+    balances.splice(0, balances.length, ...snap.balances);
+    ledger.splice(0, ledger.length, ...snap.ledger);
+    notifications.splice(0, notifications.length, ...snap.notifications);
+  }
+
+  // Permintaan API diproses satu per satu agar salinan sebelum/sesudah dan transaksi tidak saling bertumpuk.
+  let queue = Promise.resolve();
+  const serial = (fn) => {
+    const run = queue.then(fn, fn);
+    queue = run.catch(() => {});
+    return run;
+  };
+
+  async function handleApi(req, url, requestId) {
+    const route = routes.find(([method, re]) => method === req.method && re.test(url.pathname));
+    if (!route) fail(404, 'NOT_FOUND', 'Endpoint tidak ditemukan.');
+    const account = await authenticator.authenticate(req);
+    const body = ['POST', 'PATCH'].includes(req.method) ? await readBody(req) : undefined;
+    return serial(async () => {
+      const before = snapshot();
+      const beforeJson = JSON.stringify(before);
+      ctx = { requestId, actor: null, events: [] };
+      try {
+        expireDue();
+        ctx.actor = account;
+        const result = await route[2](account, url.pathname.match(route[1]), url, body, req);
+        // ALUR-TRANSAKSI Perubahan data dan auditnya disimpan bersama; bila gagal, memori dan basis data kembali ke kondisi awal.
+        if (ctx.events.length || JSON.stringify({ requests, balances, ledger, notifications }) !== beforeJson) {
+          try {
+            store.save({ requests, balances, ledger, notifications }, ctx.events, { failAudit: auditFails() });
+          } catch (err) {
+            restore(before);
+            if (err instanceof AuditWriteError) fail(500, 'AUDIT_WRITE_FAILED', 'Perubahan dibatalkan karena jejak audit gagal disimpan. Tidak ada data yang berubah, silakan coba lagi.');
+            throw err;
+          }
+        }
+        return result;
+      } catch (err) {
+        // Penolakan (4xx) terjadi sebelum data ditulis, tetapi expireDue mungkin sudah mengubah memori: pulihkan juga.
+        if (JSON.stringify({ requests, balances, ledger, notifications }) !== beforeJson) restore(before);
+        throw err;
+      } finally {
+        ctx = null;
+      }
+    });
   }
 
   return async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
+    const incoming = req.headers['x-request-id'];
+    const requestId = typeof incoming === 'string' && REQUEST_ID.test(incoming) ? incoming : uuidv7(Date.now()); // jam nyata, tidak memajukan jam demo
     try {
       if (req.method === 'GET' && url.pathname === '/health') {
-        return send(res, 200, { status: 'ok', service: 'f4-cuti', today: clock.today(), employeeSource: directory.mode });
+        return send(res, 200, {
+          status: 'ok', service: 'f4-cuti', version: SERVICE_VERSION, today: clock.today(), employeeSource: directory.mode, authSource: authenticator.mode,
+          storage: store.file === ':memory:' ? 'memory' : 'sqlite', auditFailureSimulation: auditFails(),
+        }, requestId);
       }
       if (req.method === 'GET' && url.pathname === '/openapi.yaml') {
-        res.writeHead(200, { 'Content-Type': 'application/yaml; charset=utf-8' });
+        res.writeHead(200, { 'Content-Type': 'application/yaml; charset=utf-8', 'X-Request-Id': requestId });
         return res.end(fs.readFileSync(OPENAPI_FILE));
       }
-      const route = routes.find(([method, re]) => method === req.method && re.test(url.pathname));
-      if (!route) fail(404, 'NOT_FOUND', 'Endpoint tidak ditemukan.');
-      const account = auth(req);
-      const body = ['POST', 'PATCH'].includes(req.method) ? await readBody(req) : undefined;
-      expireDue();
-      const [status, payload] = await route[2](account, url.pathname.match(route[1]), url, body, req);
-      return send(res, status, payload);
+      const [status, payload] = await handleApi(req, url, requestId);
+      return send(res, status, payload, requestId);
     } catch (err) {
-      if (err instanceof ApiError || err.code === 'REFERENCE_UNAVAILABLE') return send(res, err.status, { code: err.code, message: err.message });
+      // ALUR-GALAT Semua galat dikirim dengan bentuk yang sama { code, message } sesuai kontrak, beserta header X-Request-Id.
+      // 503 REFERENCE_UNAVAILABLE berasal dari adapter Kelompok 2; 500 AUDIT_WRITE_FAILED dari kegagalan audit; galat lain → 500 INTERNAL_ERROR.
+      if (err instanceof ApiError || err instanceof AuthError || err.code === 'REFERENCE_UNAVAILABLE') return send(res, err.status, { code: err.code, message: err.message }, requestId);
       console.error(err);
-      return send(res, 500, { code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server.' });
+      return send(res, 500, { code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server.' }, requestId);
     }
   };
 }

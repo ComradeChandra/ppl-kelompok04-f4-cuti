@@ -1,19 +1,23 @@
 {
   "name": "ppl-kelompok04-f4-cuti",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Layanan F-4 Pengajuan dan Persetujuan Cuti, ERP PT Anaheim Nimbus Universal (Kelas F, Kelompok 4)",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "test": "node --test",
-    "build": "node scripts/check.js",
-    "demo": "node scripts/demo.js",
-    "uji:p5": "node scripts/uji-p5.js",
-    "integrasi:f2": "node scripts/integrasi-f2.js"
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "start:audit-gagal": "node --disable-warning=ExperimentalWarning src/server.js --simulate-audit-failure",
+    "reset-data": "node scripts/reset-data.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "build": "node --disable-warning=ExperimentalWarning scripts/check.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "uji:p5": "node --disable-warning=ExperimentalWarning scripts/uji-p5.js",
+    "uji:p9": "node --disable-warning=ExperimentalWarning scripts/uji-p9-audit.js",
+    "integrasi:f2": "node --disable-warning=ExperimentalWarning scripts/integrasi-f2.js",
+    "integrasi:f1": "node --disable-warning=ExperimentalWarning scripts/integrasi-f1.js"
   },
   "license": "UNLICENSED"
 }

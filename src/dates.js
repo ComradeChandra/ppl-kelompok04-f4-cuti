@@ -19,6 +19,13 @@ function addMonths(s, n) {
   return t.toISOString().slice(0, 10);
 }
 
+// Menambah n bulan; bila tanggal tidak ada di bulan tujuan, dipakai tanggal terakhir bulan itu (30 Nov + 3 bulan = 28 Feb).
+function addMonthsClamped(s, n) {
+  const [y, m, d] = s.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
 function daysInclusive(a, b) {
   return Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000) + 1;
 }
@@ -46,4 +53,4 @@ function addWorkingDays(s, n, holidays) {
   return d;
 }
 
-module.exports = { isValidDate, addDays, addMonths, daysInclusive, countWorkingDays, addWorkingDays };
+module.exports = { isValidDate, addDays, addMonths, addMonthsClamped, daysInclusive, countWorkingDays, addWorkingDays };
