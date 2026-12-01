@@ -12,3 +12,4 @@ jobs:
       - run: npm run build
       - run: npm run demo
       - run: npm run uji:p5
+      - run: npm run uji:p9
