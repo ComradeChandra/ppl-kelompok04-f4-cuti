@@ -1,0 +1,195 @@
+UJI ULANG QA MINGGU 9 F-4: TC-01 s.d. TC-09, AU-01 s.d. AU-06, BUG-01 s.d. BUG-04
+Penguji: Silma Tsania Nurrasy (QA) | Versi: fcecc26 | Node.js v25.2.1 | Dijalankan: 2026-12-01T10:44:54.412Z
+Tanggal demo dikunci 2026-11-09 | Data: seed/seed.json (fiktif) | Mode MOCK: referensi karyawan dari seed, token uji seed (bukan Kelompok 1 asli)
+Token disamarkan pada log. Keberhasilan dengan mock hanya membuktikan skenario dalam lingkungan simulasi.
+
+==============================================================================
+BR-01 Tenggat H-7 hari kerja (TC-01 s.d. TC-03), karyawan Sinta EMP-003, hari ini Senin 2026-11-09
+==============================================================================
+
+[TC-01] Berhasil: cuti tahunan 30 Nov (lebih dari H-7)
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-11-30","endDate":"2026-11-30","reason":"Urusan keluarga"}
+    → HTTP 201 (sesuai harapan)
+    {"leaveRequestId":"01a1be08-a8e8-7fa1-a3e3-b30d741b3447","employeeId":"EMP-003","leaveType":"ANNUAL","startDate":"2026-11-30","endDate":"2026-11-30","workingDays":1,"status":"PENDING_COO","createdAt":"2026-11-09T02:00:00Z"}
+
+[TC-02] Ditolak: mulai 11 Nov (2 hari kerja dari hari ini)
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-11-11","endDate":"2026-11-11","reason":"Urusan keluarga"}
+    → HTTP 422 (sesuai harapan)
+    {"code":"DEADLINE_H7","message":"Cuti tahunan diajukan paling lambat 7 hari kerja sebelum tanggal mulai."}
+
+[TC-02a] PERIKSA: penolakan tidak menyimpan data → SESUAI
+    nilai aktual: {"awal":2,"sekarang":3}
+
+[TC-03a] Batas: mulai 17 Nov (6 hari kerja) ditolak
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-11-17","endDate":"2026-11-17","reason":"Urusan keluarga"}
+    → HTTP 422 (sesuai harapan)
+    {"code":"DEADLINE_H7","message":"Cuti tahunan diajukan paling lambat 7 hari kerja sebelum tanggal mulai."}
+
+[TC-03b] Batas: mulai 18 Nov (tepat 7 hari kerja) diterima
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-11-18","endDate":"2026-11-18","reason":"Urusan keluarga"}
+    → HTTP 201 (sesuai harapan)
+    {"leaveRequestId":"01a1be08-b888-7369-a4f0-30a81c253b9e","employeeId":"EMP-003","leaveType":"ANNUAL","startDate":"2026-11-18","endDate":"2026-11-18","workingDays":1,"status":"PENDING_COO","createdAt":"2026-11-09T02:00:04Z"}
+
+[TC-03c] PERIKSA: jumlah pengajuan bertambah hanya dari yang diterima (TC-01 dan TC-03b) → SESUAI
+    nilai aktual: {"awal":2,"sekarang":4}
+
+==============================================================================
+BR-02 Saldo dapat diajukan (TC-04 s.d. TC-06)
+==============================================================================
+
+[TC-04] Berhasil: Sinta (saldo 12) mengajukan 2 hari kerja (30 Nov sampai 1 Des)
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-11-30","endDate":"2026-12-01","reason":"Urusan keluarga"}
+    → HTTP 201 (sesuai harapan)
+    {"leaveRequestId":"01a1be08-a8e8-7b0c-822c-4c589f7671aa","employeeId":"EMP-003","leaveType":"ANNUAL","startDate":"2026-11-30","endDate":"2026-12-01","workingDays":2,"status":"PENDING_COO","createdAt":"2026-11-09T02:00:00Z"}
+
+[TC-05-awal] PERIKSA: prasyarat Nadia: sisa 9, menunggu 3, dapat diajukan 6 → SESUAI
+    nilai aktual: {"remainingDays":9,"pendingDays":3,"availableDays":6}
+
+[TC-05] Ditolak: Nadia mengajukan 7 hari kerja (1 sampai 9 Des), dapat diajukan hanya 6
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-12-01","endDate":"2026-12-09","reason":"Urusan keluarga"}
+    → HTTP 422 (sesuai harapan)
+    {"code":"INSUFFICIENT_BALANCE","message":"Saldo dapat diajukan 6 hari, pengajuan 7 hari kerja."}
+
+[TC-05a] PERIKSA: saldo tidak berubah setelah penolakan → SESUAI
+    nilai aktual: {"remainingDays":9,"availableDays":6}
+
+[TC-06a] Batas: Nadia mengajukan tepat 6 hari kerja (1 sampai 8 Des), sama dengan saldo dapat diajukan
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-12-01","endDate":"2026-12-08","reason":"Urusan keluarga"}
+    → HTTP 201 (sesuai harapan)
+    {"leaveRequestId":"01a1be08-a8e8-74f6-b777-53ce00efcfde","employeeId":"EMP-001","leaveType":"ANNUAL","startDate":"2026-12-01","endDate":"2026-12-08","workingDays":6,"status":"PENDING_COO","createdAt":"2026-11-09T02:00:00Z"}
+
+[TC-06b] PERIKSA: dapat diajukan menjadi 0 tanpa memotong sisa (sisa tetap 9) → SESUAI
+    nilai aktual: {"availableDays":0,"remainingDays":9}
+
+[TC-06c] Batas: tambah 1 hari kerja (10 Des) ditolak
+    POST /api/v1/leave-requests  (token: token-uji-ka***)
+    body: {"leaveType":"ANNUAL","startDate":"2026-12-10","endDate":"2026-12-10","reason":"Urusan keluarga"}
+    → HTTP 422 (sesuai harapan)
+    {"code":"INSUFFICIENT_BALANCE","message":"Saldo dapat diajukan 0 hari, pengajuan 1 hari kerja."}
+
+==============================================================================
+BR-03 Persetujuan berurutan dan hak akses (TC-07 s.d. TC-09) + pemeriksaan audit (AU-01 s.d. AU-06)
+==============================================================================
+
+Prasyarat: pengajuan seed Nadia 16-18 Nov, PENDING_COO, saldo sisa 9.
+
+[TC-08a] Ditolak: karyawan EMP-003 mencoba menyetujui
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-ka***)
+    body: {"decision":"APPROVE"}
+    → HTTP 403 (sesuai harapan)
+    {"code":"FORBIDDEN","message":"Anda tidak memiliki akses ke data ini."}
+
+[TC-08b] Ditolak: COO menolak tanpa alasan
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-co***)
+    body: {"decision":"REJECT"}
+    → HTTP 422 (sesuai harapan)
+    {"code":"REASON_REQUIRED","message":"Alasan penolakan wajib diisi."}
+
+[AU-03] PERIKSA: data tetap: status PENDING_COO, keputusan 0, sisa 9, tidak ada audit sukses palsu → SESUAI
+    nilai aktual: {"status":"PENDING_COO","keputusan":0,"sisa":9}
+
+[TC-09a] Batas: CEO memutus saat masih PENDING_COO
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-ce***)
+    body: {"decision":"APPROVE"}
+    → HTTP 409 (sesuai harapan)
+    {"code":"INVALID_STATE","message":"Pengajuan ini sudah diproses. Muat ulang halaman."}
+
+[TC-07a] Berhasil: COO menyetujui
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-co***)
+    body: {"decision":"APPROVE"}
+    → HTTP 200 (sesuai harapan)
+    {"leaveRequestId":"0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b","status":"PENDING_CEO","stage":"COO","decidedBy":"0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f","decidedAt":"2026-11-09T02:00:00Z","reason":null}
+
+[TC-07b] Berhasil: CEO menyetujui
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-ce***)
+    body: {"decision":"APPROVE"}
+    → HTTP 200 (sesuai harapan)
+    {"leaveRequestId":"0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b","status":"APPROVED","stage":"CEO","decidedBy":"0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a","decidedAt":"2026-11-09T02:00:04Z","reason":null}
+
+[TC-07c] PERIKSA: status APPROVED, saldo 9 → 6 (terpakai 6), 2 keputusan, ledger USAGE -3 untuk pengajuan yang sama → SESUAI
+    nilai aktual: {"status":"APPROVED","sisa":6,"terpakai":6,"keputusan":2,"usage":-3}
+
+[AU-01a] PERIKSA: keputusan memuat tahap, keputusan, dan waktu (decidedAt RFC 3339 UTC) → SESUAI
+    nilai aktual: ["COO:APPROVE@2026-11-09T02:00:00Z","CEO:APPROVE@2026-11-09T02:00:04Z"]
+
+[AU-01b] OBSERVASI: pelaku (approverUserId) disimpan di layanan tetapi TIDAK dikembalikan oleh GET detail pengajuan; tidak ada eventId maupun requestId
+    nilai aktual: {"fieldKeputusan":["stage","decision","reason","decidedAt"],"fieldLedger":["entryId","entryType","changeDays","leaveRequestId","reason","createdAt"]}
+
+[TC-09b] Batas/AU-06: COO memutus ulang setelah APPROVED
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions  (token: token-uji-co***)
+    body: {"decision":"APPROVE"}
+    → HTTP 409 (sesuai harapan)
+    {"code":"INVALID_STATE","message":"Pengajuan ini sudah diproses. Muat ulang halaman."}
+
+[AU-06] PERIKSA: kirim ulang tidak mengubah data: keputusan tetap 2, sisa tetap 6 → SESUAI
+    nilai aktual: {"keputusan":2,"sisa":6}
+
+[AU-02a] Pembatalan oleh karyawan lain (EMP-003) ditolak
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/cancel  (token: token-uji-ka***)
+    → HTTP 403 (sesuai harapan)
+    {"code":"FORBIDDEN","message":"Anda tidak memiliki akses ke data ini."}
+
+[AU-02b] Pembatalan cuti APPROVED oleh pemilik sebelum tanggal mulai
+    POST /api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/cancel  (token: token-uji-ka***)
+    → HTTP 200 (sesuai harapan)
+    {"leaveRequestId":"0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b","status":"CANCELLED","cancelledAt":"2026-11-09T02:00:10Z"}
+
+[AU-02c] PERIKSA: CANCELLED dengan cancelledAt, saldo 6 → 9, ledger REFUND +3 untuk pengajuan yang sama → SESUAI
+    nilai aktual: {"status":"CANCELLED","cancelledAt":"2026-11-09T02:00:10Z","sisa":9,"refund":3}
+
+[AU-04b-1] Karyawan lain (EMP-003) membaca ledger Nadia
+    GET /api/v1/leave-balances/EMP-001/ledger  (token: token-uji-ka***)
+    → HTTP 403 (sesuai harapan)
+    {"code":"FORBIDDEN","message":"Anda tidak memiliki akses ke data ini."}
+
+[AU-04b-DELETE] Pengguna biasa mencoba DELETE pada ledger (tidak ada endpoint ubah/hapus)
+    DELETE /api/v1/leave-balances/EMP-001/ledger  (token: token-uji-ka***)
+    → HTTP 404 (sesuai harapan)
+    {"code":"NOT_FOUND","message":"Endpoint tidak ditemukan."}
+
+[AU-04b-PUT] Pengguna biasa mencoba PUT pada ledger (tidak ada endpoint ubah/hapus)
+    PUT /api/v1/leave-balances/EMP-001/ledger  (token: token-uji-ka***)
+    body: {"x":1}
+    → HTTP 404 (sesuai harapan)
+    {"code":"NOT_FOUND","message":"Endpoint tidak ditemukan."}
+
+[AU-04b-PATCH] Pengguna biasa mencoba PATCH pada ledger (tidak ada endpoint ubah/hapus)
+    PATCH /api/v1/leave-balances/EMP-001/ledger  (token: token-uji-ka***)
+    body: {"x":1}
+    → HTTP 404 (sesuai harapan)
+    {"code":"NOT_FOUND","message":"Endpoint tidak ditemukan."}
+
+[BUG-02] Audit belum lengkap: ledger memuat actorUserId dan respons memuat X-Request-Id? → TEREPRODUKSI (masih terbuka)
+    nilai aktual: {"actorUserIdDiLedger":false,"headerXRequestId":false}
+
+(layanan dimatikan lalu dinyalakan ulang, mensimulasikan restart)
+
+[BUG-01 / AU-04] Audit hilang setelah restart: setelah dinyalakan ulang, pengajuan kembali ke seed dan keputusan/ledger yang tadi dibuat tidak ada? → TEREPRODUKSI (masih terbuka)
+    nilai aktual: {"status":"PENDING_COO","keputusan":0,"sisa":9,"entriLedger":2}
+
+[AU-05] BELUM DAPAT DIUJI: belum ada penyimpanan audit terpisah dan saklar simulasi kegagalan penulisan (terkait BUG-01 dan BUG-02).
+
+==============================================================================
+BUG-03 dan BUG-04
+==============================================================================
+
+(BUG-03 hanya diperiksa dari kode, BUKAN uji layar; verifikasi di layar tetap diperlukan: mode f2, matikan F-2, buat draf, cari tombol Coba lagi)
+[BUG-03] Tombol Coba lagi tidak muncul untuk 503: isConnectionError belum mengenali REFERENCE_UNAVAILABLE? → TEREPRODUKSI (masih terbuka)
+    nilai aktual: {"isConnectionError":"tidak ditemukan"}
+
+[BUG-04] Cuti hamil/melahirkan 1 tahun (7 Des 2026 sampai 6 Des 2027) diterima padahal rujukan Q-09 menyebut 3 bulan? → TEREPRODUKSI (masih terbuka)
+    nilai aktual: {"status":201,"kode":"PENDING_COO"}
+
+==============================================================================
+RINGKASAN
+==============================================================================
+
+Pemeriksaan sesuai harapan: 30 | gagal: 0 | observasi: 1
+Temuan terbuka yang masih bisa direproduksi: 4 | tidak bisa direproduksi: 0
