@@ -63,6 +63,16 @@
       "role": "EMPLOYEE",
       "userId": "0192f1a8-f56a-7b7c-8d8e-9f0a1b2c3d4e",
       "employeeId": "01a1598a-6356-7933-8239-589944b35d30"
+    },
+    "token-uji-karyawan-f2-ahli": {
+      "role": "EMPLOYEE",
+      "userId": "0192f1a8-e45f-7a6b-9c7d-8e9f0a1b2c40",
+      "employeeId": "01a1598a-7777-7933-8239-589944b35d31"
+    },
+    "token-uji-karyawan-f2-arsip": {
+      "role": "EMPLOYEE",
+      "userId": "0192f1a8-e45f-7a6b-9c7d-8e9f0a1b2c41",
+      "employeeId": "01a1598a-9999-7933-8239-589944b35d33"
     }
   },
   "employees": [
@@ -316,6 +326,8 @@
     "01a1598a-6356-7933-8239-589944b35d30": {
       "hireDate": "2026-02-02",
       "active": true
-    }
+    },
+    "01a1598a-7777-7933-8239-589944b35d31": { "hireDate": "2025-03-03", "active": true },
+    "01a1598a-9999-7933-8239-589944b35d33": { "hireDate": "2024-06-10", "active": true }
   }
 }

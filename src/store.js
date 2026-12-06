@@ -220,9 +220,17 @@ function openStore(file = ':memory:') {
     }));
   }
 
+  // Aman dipanggil lebih dari sekali.
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    db.close();
+  };
+
   const latestAuditTime = () => db.prepare('SELECT MAX(occurred_at) AS t FROM audit_events').get().t || null;
 
-  return { file, isEmpty, load, save, seedWith, listAudit, latestAuditTime, close: () => db.close() };
+  return { file, isEmpty, load, save, seedWith, listAudit, latestAuditTime, close };
 }
 
 module.exports = { openStore, AuditWriteError };

@@ -3,6 +3,20 @@
 Kontrak: `openapi/openapi.yaml`. Versi 1.0.0 dibekukan untuk asesmen tengah semester; setiap perubahan
 setelah versi ini dicatat di berkas ini beserta alasan dan pihak yang menyetujui.
 
+## 1.3.1 (2026-12-06), perbaikan integrasi F-2 terbaru
+
+Perbaikan minggu 10 tanpa perubahan kontrak API (OpenAPI tetap 1.3.0):
+
+- BUG-INT-01: statusKerja dari F-2 dicocokkan tanpa membedakan huruf besar/kecil, spasi, garis bawah, atau tanda hubung
+  ("Karyawan" = "karyawan", "Tenaga Ahli" = "tenaga_ahli"). Profil F-2 dengan `isArsip: true` dianggap tidak aktif (403).
+- BUG-INT-02: `F2_AUTH=f1` membuat F-4 masuk ke F-2 dengan JWT layanan identitas Kelompok 1: JWT pengguna diteruskan
+  bila pengguna login lewat F-1, selain itu JWT akun layanan F-4 (login `F1_SERVICE_USERNAME`, disimpan sampai mendekati
+  exp, diperbarui sekali bila ditolak). Bawaan tetap `static` (`F2_TOKEN`) untuk F-2 versi lama.
+- `GET /health` menambah field `employeeAuth`.
+- Uji: `test/f2-p10.test.js` (F-2 dan F-1 tiruan seperti 6bed45c) dan `npm run integrasi:p10` (F-2 dan F-1 asli).
+- Uji AU-04 dan AU-05 kini lolos di Windows: server uji menutup basis data SQLite sebelum folder sementara dihapus
+  (sebelumnya `rmSync` gagal EPERM karena berkas masih terbuka, lalu `npm test` tertahan sampai batas waktu).
+
 ## 1.3.0 (2026-12-02), jejak audit dan penyimpanan permanen
 
 Perubahan untuk pertemuan 9 (aturan bisnis dan audit), menindaklanjuti BUG-01, BUG-02, dan T-08:
