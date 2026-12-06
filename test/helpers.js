@@ -14,7 +14,8 @@ const IDS = {
 
 // Menjalankan layanan baru dari seed untuk setiap pemanggilan, dengan tanggal demo yang dikunci.
 async function startServer(demoToday = '2026-10-19', options = {}) {
-  const server = http.createServer(createApp(SEED, { demoToday, ...options }));
+  const app = createApp(SEED, { demoToday, ...options });
+  const server = http.createServer(app);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   async function call(method, p, token, body, headers = {}) {
@@ -29,7 +30,18 @@ async function startServer(demoToday = '2026-10-19', options = {}) {
     });
     return { status: res.status, body: await res.json(), headers: res.headers };
   }
-  return { server, base, call, close: () => new Promise((r) => server.close(r)) };
+  // Menutup server HTTP (termasuk koneksi keep-alive) lalu basis data, agar berkas SQLite sementara bisa dihapus di Windows.
+  let closing = null;
+  const close = () => {
+    if (!closing) {
+      closing = new Promise((r) => {
+        server.close(r);
+        server.closeAllConnections();
+      }).then(() => app.close());
+    }
+    return closing;
+  };
+  return { server, base, call, close };
 }
 
 module.exports = { startServer, IDS };

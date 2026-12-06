@@ -14,6 +14,12 @@ const NADIA_USER = '0192f1a8-9f0a-7b1c-8d2e-3f4a5b6c7d8e';
 const ATTACHMENT = '0192f1e0-1111-7222-8333-444455556666';
 
 const tempDb = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'f4-audit-')), 'f4-cuti.db');
+// Server yang memakai berkas sementara ditutup lebih dulu (basis data ikut tertutup), baru folder dihapus.
+// Urutan ini wajib di Windows: berkas SQLite yang masih terbuka tidak dapat dihapus (EPERM).
+const cleanupAfter = (t, dataFile, servers) => t.after(async () => {
+  for (const s of servers) await s.close();
+  fs.rmSync(path.dirname(dataFile), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
 const auditOf = (s, id, token = 'token-uji-hr') => s.call('GET', `/api/v1/audit-events?objectId=${id}`, token);
 
 test('AU-01: keputusan COO dan CEO tercatat lengkap (eventId, pelaku, peran, sebelum/sesudah, X-Request-Id)', async (t) => {
@@ -42,7 +48,7 @@ test('AU-01: keputusan COO dan CEO tercatat lengkap (eventId, pelaku, peran, seb
   assert.equal(cooEv.after.status, 'PENDING_CEO');
   assert.equal(cooEv.requestId, 'uji-au01-coo');
   assert.equal(cooEv.result, 'SUCCESS');
-  assert.equal(cooEv.serviceVersion, '1.3.0');
+  assert.equal(cooEv.serviceVersion, require('../package.json').version);
   assert.match(cooEv.occurredAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   assert.equal(ceoEv.action, 'LEAVE_APPROVED_CEO');
   assert.equal(ceoEv.actorUserId, CEO_USER);
@@ -130,16 +136,18 @@ test('pengajuan baru dan draf juga tercatat di audit', async (t) => {
 
 test('AU-04: data dan audit tetap ada setelah layanan dijalankan ulang (penyimpanan permanen)', async (t) => {
   const dataFile = tempDb();
-  t.after(() => fs.rmSync(path.dirname(dataFile), { recursive: true, force: true }));
+  const servers = [];
+  cleanupAfter(t, dataFile, servers);
   const id = IDS.nadiaPending;
 
   const first = await startServer('2026-10-19', { dataFile });
+  servers.push(first);
   await first.call('POST', `/api/v1/leave-requests/${id}/decisions`, 'token-uji-coo', { decision: 'APPROVE' });
   await first.call('POST', `/api/v1/leave-requests/${id}/decisions`, 'token-uji-ceo', { decision: 'APPROVE' });
   await first.close();
 
   const second = await startServer('2026-10-19', { dataFile });
-  t.after(second.close);
+  servers.push(second);
   const r = await second.call('GET', `/api/v1/leave-requests/${id}`, 'token-uji-karyawan');
   assert.equal(r.body.status, 'APPROVED');
   assert.equal(r.body.decisions.length, 2);
@@ -155,9 +163,11 @@ test('AU-04: data dan audit tetap ada setelah layanan dijalankan ulang (penyimpa
 
 test('AU-05: penulisan audit gagal → perubahan dibatalkan (rollback), data dan audit tetap seperti semula', async (t) => {
   const dataFile = tempDb();
-  t.after(() => fs.rmSync(path.dirname(dataFile), { recursive: true, force: true }));
+  const servers = [];
+  cleanupAfter(t, dataFile, servers);
   let failing = true;
   const s = await startServer('2026-10-19', { dataFile, simulateAuditFailure: () => failing });
+  servers.push(s);
   const id = IDS.nadiaPending;
 
   const health = await s.call('GET', '/health');
@@ -179,7 +189,7 @@ test('AU-05: penulisan audit gagal → perubahan dibatalkan (rollback), data dan
   // State akhir di basis data: tidak berubah juga (dibuktikan setelah restart tanpa simulasi).
   failing = false;
   const again = await startServer('2026-10-19', { dataFile });
-  t.after(again.close);
+  servers.push(again);
   r = await again.call('GET', `/api/v1/leave-requests/${id}`, 'token-uji-karyawan');
   assert.deepEqual([r.body.status, r.body.decisions.length], ['PENDING_COO', 0]);
   assert.equal((await again.call('GET', `/api/v1/leave-balances/${IDS.nadia}`, 'token-uji-karyawan')).body.remainingDays, 9);

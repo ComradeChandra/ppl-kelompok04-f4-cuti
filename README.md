@@ -20,6 +20,7 @@ Kelompok 2 (lihat bagian integrasi) atau mock seed; token F-1 dan hari libur F-3
 | `scripts/integrasi-f2.js` | Uji integrasi pertemuan 6 terhadap API Kelompok 2 yang berjalan; hasilnya di `bukti/p6-integrasi-f2-log.txt`. |
 | `scripts/uji-p9-audit.js` | Uji pertemuan 9 bagian audit: AU-01 s.d. AU-06 (termasuk restart proses dan simulasi audit gagal) dan T-08; hasilnya di `bukti/p9-audit-log.txt`. |
 | `scripts/integrasi-f1.js` | Uji INT-03: login di layanan Kelompok 1 lalu memakai JWT-nya di F-4; hasilnya di `bukti/p9-integrasi-f1-log.txt`. |
+| `scripts/integrasi-p10.js` | Uji ulang minggu 10 (BUG-INT-01/02) terhadap F-2 terbaru dan F-1 asli; hasilnya di `bukti/p10-bug-int-log.txt`. |
 | `scripts/reset-data.js` | Mengosongkan penyimpanan permanen (`npm run reset-data`) agar layanan dimulai lagi dari seed. |
 | `scripts/uji-p5.js` | Uji pertemuan 5: buat, lihat, ubah draf dan validasi VAL-01 sampai VAL-05; hasilnya di `bukti/p5-log.txt`. |
 | `bukti/` | Log dan respons mentah demo minggu 4 (`demo-*`), uji pertemuan 5 (`p5-*`), dan integrasi pertemuan 6 (`p6-*`). |
@@ -61,6 +62,19 @@ Untuk kembali ke data seed (misalnya sebelum demo), hentikan layanan lalu jalank
 - Perubahan data dan auditnya ditulis dalam satu transaksi. Bila audit gagal, semuanya dibatalkan dan layanan membalas
   `500 AUDIT_WRITE_FAILED`. Simulasi kegagalan: `npm run start:audit-gagal` (atau `SIMULATE_AUDIT_FAILURE=true`).
 - Uji lengkap dengan restart proses: `npm run uji:p9` (hasil di `bukti/p9-audit-log.txt`).
+
+## F-2 terbaru dengan JWT Kelompok 1 (minggu 10)
+
+F-2 mulai commit 6bed45c memakai PostgreSQL dan hanya menerima JWT dari layanan identitas Kelompok 1. Untuk memakainya:
+
+1. Jalankan F-1 dan F-2 dengan `JWT_SECRET` yang sama (F-2 juga perlu `DATABASE_URL` PostgreSQL dan `node database/setup.js`).
+2. Di `.env` F-4 isi `EMPLOYEE_SOURCE=f2`, `F2_BASE_URL`, `F2_AUTH=f1`, `F1_BASE_URL`, `F1_SERVICE_USERNAME`, dan
+   `F1_SERVICE_PASSWORD` (akun layanan F-4 di F-1), lalu `npm start`.
+3. Bila pengguna login lewat F-1 (`AUTH_SOURCE=f1`), JWT pengguna itu yang diteruskan ke F-2.
+
+Uji ulang terhadap layanan asli: `npm run integrasi:p10 -- --f2-sha=<SHA F-2> --f1-sha=<SHA F-1>` dengan `F2_BASE_URL`,
+`F1_BASE_URL`, dan `F1_JWT_SECRET`; hasil di `bukti/p10-bug-int-log.txt`. statusKerja F-2 dicocokkan tanpa membedakan
+huruf ("Karyawan" = "karyawan"), dan profil arsip (`isArsip`) dianggap tidak aktif.
 
 ## Login Kelompok 1 (INT-03, pertemuan 9)
 

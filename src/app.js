@@ -56,6 +56,8 @@ function createApp(seedFile, options = {}) {
   const holidays = new Set(seed.holidays.map((h) => h.date)); // mock kalender F-3
   // Referensi karyawan Kelompok 2: mock dari seed atau API nyata F-2 (EMPLOYEE_SOURCE=f2).
   const directory = options.employeeDirectory || createEmployeeDirectory({ seed, ...(options.employees || {}) });
+  // Referensi karyawan dibaca dengan JWT pengguna F-1 yang sedang mengakses (bila ada), agar F-2 menerima identitas asli (BUG-INT-02).
+  const lookup = (employeeId) => directory.get(employeeId, { userJwt: ctx ? ctx.userJwt : null });
   // ALUR-DATA Penyimpanan permanen (T-03, BUG-01): SQLite di src/store.js, tabel mengikuti rancangan drawSQL + audit_events.
   // Saat pertama dijalankan, basis data diisi dari seed/seed.json; setelah itu data dibaca dari basis data sehingga tetap ada
   // setelah layanan dijalankan ulang (AU-04). Lokasi berkas: DATA_FILE (bawaan data/f4-cuti.db); npm run reset-data mengosongkannya.
@@ -199,7 +201,7 @@ function createApp(seedFile, options = {}) {
   // ---------- API-K04-01 ----------
   async function getLeaveBalance(account, employeeId, url) {
     if (!EXTERNAL_ID.test(employeeId)) fail(400, 'INVALID_EMPLOYEE_ID', 'employeeId tidak valid. Gunakan ID dari referensi karyawan Kelompok 2, contoh EMP-001.');
-    const emp = await directory.get(employeeId);
+    const emp = await lookup(employeeId);
     if (!emp) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
     const wanted = account.role === 'COO' ? 'PENDING_COO' : 'PENDING_CEO';
     const isApprover = ['COO', 'CEO'].includes(account.role) && requests.some((r) => r.employeeId === employeeId && r.status === wanted);
@@ -256,7 +258,7 @@ function createApp(seedFile, options = {}) {
   // Karyawan tidak ditemukan → 404; tenaga ahli → 403 (Q-02); status kerja lain seperti kontrak → 403 (INT-07).
   async function requesterOf(account) {
     if (!account.employeeId) forbid();
-    const emp = await directory.get(account.employeeId);
+    const emp = await lookup(account.employeeId);
     if (!emp) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
     if (!emp.active) forbid('Akun tidak terhubung ke karyawan aktif.');
     if (emp.employmentType === 'EXPERT') forbid('Tenaga ahli tidak dapat mengajukan cuti melalui sistem.');
@@ -488,7 +490,7 @@ function createApp(seedFile, options = {}) {
     if (D.daysInclusive(from, to) > policy.MAX_STATUS_RANGE_DAYS) {
       fail(400, 'RANGE_TOO_LONG', `Rentang tanggal maksimal ${policy.MAX_STATUS_RANGE_DAYS} hari, termasuk tanggal awal dan akhir.`);
     }
-    if (!(await directory.get(employeeId))) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
+    if (!(await lookup(employeeId))) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
     const items = requests
       .filter((r) => r.employeeId === employeeId && r.status === 'APPROVED' && r.startDate <= to && r.endDate >= from)
       .sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -510,7 +512,7 @@ function createApp(seedFile, options = {}) {
   async function listBalanceLedger(account, employeeId, url) {
     if (!EXTERNAL_ID.test(employeeId)) fail(400, 'INVALID_EMPLOYEE_ID', 'employeeId tidak valid. Gunakan ID dari referensi karyawan Kelompok 2, contoh EMP-001.');
     if (account.employeeId !== employeeId && account.role !== 'HR') forbid();
-    if (!(await directory.get(employeeId))) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
+    if (!(await lookup(employeeId))) fail(404, 'EMPLOYEE_NOT_FOUND', 'Karyawan tidak ditemukan di referensi karyawan.');
     const year = parseYear(url);
     const items = ledger.filter((e) => e.employeeId === employeeId && e.year === year)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -600,11 +602,14 @@ function createApp(seedFile, options = {}) {
     const route = routes.find(([method, re]) => method === req.method && re.test(url.pathname));
     if (!route) fail(404, 'NOT_FOUND', 'Endpoint tidak ditemukan.');
     const account = await authenticator.authenticate(req);
+    // JWT dari login Kelompok 1 diteruskan ke F-2; token uji seed dan token layanan tidak diteruskan.
+    const userJwt = authenticator.mode === 'f1' && !String(account.role).startsWith('SERVICE_')
+      ? (req.headers.authorization || '').replace(/^Bearer /, '') : null;
     const body = ['POST', 'PATCH'].includes(req.method) ? await readBody(req) : undefined;
     return serial(async () => {
       const before = snapshot();
       const beforeJson = JSON.stringify(before);
-      ctx = { requestId, actor: null, events: [] };
+      ctx = { requestId, actor: null, events: [], userJwt };
       try {
         expireDue();
         ctx.actor = account;
@@ -630,14 +635,14 @@ function createApp(seedFile, options = {}) {
     });
   }
 
-  return async function handler(req, res) {
+  async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const incoming = req.headers['x-request-id'];
     const requestId = typeof incoming === 'string' && REQUEST_ID.test(incoming) ? incoming : uuidv7(Date.now()); // jam nyata, tidak memajukan jam demo
     try {
       if (req.method === 'GET' && url.pathname === '/health') {
         return send(res, 200, {
-          status: 'ok', service: 'f4-cuti', version: SERVICE_VERSION, today: clock.today(), employeeSource: directory.mode, authSource: authenticator.mode,
+          status: 'ok', service: 'f4-cuti', version: SERVICE_VERSION, today: clock.today(), employeeSource: directory.mode, employeeAuth: directory.authMode || null, authSource: authenticator.mode,
           storage: store.file === ':memory:' ? 'memory' : 'sqlite', auditFailureSimulation: auditFails(),
         }, requestId);
       }
@@ -654,7 +659,11 @@ function createApp(seedFile, options = {}) {
       console.error(err);
       return send(res, 500, { code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server.' }, requestId);
     }
-  };
+  }
+  // Menutup basis data SQLite. Di Windows berkas basis data yang masih terbuka tidak dapat dihapus (EPERM),
+  // sehingga uji yang memakai berkas sementara (AU-04, AU-05) harus menutupnya sebelum membersihkan folder.
+  handler.close = () => store.close();
+  return handler;
 }
 
 module.exports = { createApp };

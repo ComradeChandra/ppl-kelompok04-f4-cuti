@@ -33,6 +33,14 @@ function getConfig() {
       baseUrl: process.env.F2_BASE_URL || '',
       token: process.env.F2_TOKEN || '',
       timeoutMs: Number(process.env.F2_TIMEOUT_MS || 3000),
+      // BUG-INT-02: cara F-4 mengautentikasi diri ke F-2. static = F2_TOKEN (F-2 s.d. c8cac72);
+      // f1 = JWT layanan identitas Kelompok 1 (F-2 6bed45c ke atas).
+      auth: process.env.F2_AUTH || 'static',
+      f1: {
+        baseUrl: process.env.F1_BASE_URL || 'http://localhost:4100',
+        username: process.env.F1_SERVICE_USERNAME || '',
+        password: process.env.F1_SERVICE_PASSWORD || '',
+      },
     },
   };
 }
