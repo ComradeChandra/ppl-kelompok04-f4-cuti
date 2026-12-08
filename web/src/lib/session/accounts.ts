@@ -17,7 +17,9 @@ export type Account = {
 }
 
 export const ACCOUNTS: Account[] = [
-  { token: 'token-uji-karyawan-f2', name: 'Sandy Walsh', employeeId: '01929b4a-5f10-7a22-9d44-3c8f1b2e7a90', role: 'EMPLOYEE', roleLabel: 'Karyawan', source: 'f2' },
+  // F-2 mulai 253fd46 memindahkan Sandy ke ...7a01; ...7a90 kini milik Yuril Salsabila (COO di F-1). Akun lama tetap untuk F-2 c8cac72.
+  { token: 'token-uji-karyawan-f2-sandy', name: 'Sandy Walsh', employeeId: '01929b4a-5f10-7a22-9d44-3c8f1b2e7a01', role: 'EMPLOYEE', roleLabel: 'Karyawan', source: 'f2' },
+  { token: 'token-uji-karyawan-f2', name: 'Sandy Walsh', employeeId: '01929b4a-5f10-7a22-9d44-3c8f1b2e7a90', role: 'EMPLOYEE', roleLabel: 'Karyawan (F-2 c8cac72)', source: 'f2' },
   { token: 'token-uji-karyawan-f2-kontrak', name: 'Rina Maharani', employeeId: '01a1598a-6356-7933-8239-589944b35d30', role: 'EMPLOYEE', roleLabel: 'Karyawan kontrak', source: 'f2' },
   { token: 'token-uji-karyawan', name: 'Nadia Prameswari', employeeId: 'EMP-001', role: 'EMPLOYEE', roleLabel: 'Karyawan', source: 'seed' },
   { token: 'token-uji-karyawan-2', name: 'Sinta Maharani', employeeId: 'EMP-003', role: 'EMPLOYEE', roleLabel: 'Karyawan', source: 'seed' },

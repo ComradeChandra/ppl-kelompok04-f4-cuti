@@ -3,6 +3,12 @@
 Kontrak: `openapi/openapi.yaml`. Versi 1.0.0 dibekukan untuk asesmen tengah semester; setiap perubahan
 setelah versi ini dicatat di berkas ini beserta alasan dan pihak yang menyetujui.
 
+## Belum dirilis, data uji bersama F-2 253fd46
+
+Tanpa perubahan kontrak API. F-2 253fd46 memindahkan Sandy Walsh ke employeeId `...7a01`; `...7a90` kini milik
+Yuril Salsabila (COO di F-1). Ditambahkan token uji `token-uji-karyawan-f2-sandy` (Sandy `...7a01`) beserta tanggal masuk
+dan saldo 2026, serta akun Sandy baru di pilihan akun UI. Token dan data `...7a90` tetap ada untuk F-2 c8cac72.
+
 ## 1.3.1 (2026-12-06), perbaikan integrasi F-2 terbaru
 
 Perbaikan minggu 10 tanpa perubahan kontrak API (OpenAPI tetap 1.3.0):
