@@ -2,7 +2,7 @@
 // Uji minggu 9 bagian audit (Chandra): AU-01 s.d. AU-06 dan T-08 pada layanan yang benar-benar dijalankan sebagai proses
 // (npm start), termasuk menghentikan lalu menjalankan ulang proses untuk AU-04 dan menyalakan saklar kegagalan audit untuk AU-05.
 // Mode mock: referensi karyawan dari seed, token uji seed, tanggal demo 2026-11-09, basis data SQLite sementara.
-// Hasil: bukti/p9-audit-log.txt dan bukti/p9-audit-responses.json. Pemakaian: npm run uji:p9
+// Hasil: bukti/p9-qa-log.txt dan bukti/p9-qa-responses.json. Pemakaian: npm run uji:p9
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -175,9 +175,9 @@ async function main() {
 
   bar('RINGKASAN');
   log(`Pemeriksaan sesuai: ${sum.sesuai} | tidak sesuai: ${sum.tidak}`);
-  fs.writeFileSync(path.join(ROOT, 'bukti', 'p9-audit-log.txt'), `${lines.join('\n')}\n`);
-  fs.writeFileSync(path.join(ROOT, 'bukti', 'p9-audit-responses.json'), `${JSON.stringify(responses, null, 2)}\n`);
-  console.log('\nLog uji disimpan di bukti/p9-audit-log.txt');
+  fs.writeFileSync(path.join(ROOT, 'bukti', 'p9-qa-log.txt'), `${lines.join('\n')}\n`);
+  fs.writeFileSync(path.join(ROOT, 'bukti', 'p9-qa-responses.json'), `${JSON.stringify(responses, null, 2)}\n`);
+  console.log('\nLog uji disimpan di bukti/p9-qa-log.txt');
   fs.rmSync(path.dirname(DATA_FILE), { recursive: true, force: true });
 }
 

@@ -1,0 +1,452 @@
+[
+  {
+    "id": "INT-01.0",
+    "at": "2026-12-05T10:05:54.167Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-01.0-01",
+    "status": 200,
+    "body": {
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "items": []
+    }
+  },
+  {
+    "id": "INT-01.1",
+    "at": "2026-12-05T10:05:54.187Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests",
+    "requestId": "p10-int-01.1-02",
+    "status": 201,
+    "body": {
+      "leaveRequestId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "leaveType": "ANNUAL",
+      "startDate": "2026-11-23",
+      "endDate": "2026-11-24",
+      "workingDays": 2,
+      "status": "PENDING_COO",
+      "createdAt": "2026-11-09T02:00:00Z"
+    }
+  },
+  {
+    "id": "INT-01.2",
+    "at": "2026-12-05T10:05:54.193Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests/01a1be08-a8e8-7fc1-9a48-a068e637d578/decisions",
+    "requestId": "p10-int-01.2-03",
+    "status": 200,
+    "body": {
+      "leaveRequestId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+      "status": "PENDING_CEO",
+      "stage": "COO",
+      "decidedBy": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
+      "decidedAt": "2026-11-09T02:00:06Z",
+      "reason": null
+    }
+  },
+  {
+    "id": "INT-01.3",
+    "at": "2026-12-05T10:05:54.197Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests/01a1be08-a8e8-7fc1-9a48-a068e637d578/decisions",
+    "requestId": "p10-int-01.3-04",
+    "status": 200,
+    "body": {
+      "leaveRequestId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+      "status": "APPROVED",
+      "stage": "CEO",
+      "decidedBy": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
+      "decidedAt": "2026-11-09T02:00:12Z",
+      "reason": null
+    }
+  },
+  {
+    "id": "INT-01.4",
+    "at": "2026-12-05T10:05:54.207Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-01.4-05",
+    "status": 200,
+    "body": {
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "items": [
+        {
+          "leaveRequestId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+          "leaveType": "ANNUAL",
+          "startDate": "2026-11-23",
+          "endDate": "2026-11-24",
+          "workingDays": 2,
+          "workingDaysInRange": 2,
+          "status": "APPROVED",
+          "paid": true,
+          "approvedAt": "2026-11-09T02:00:12Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "INT-01.6",
+    "at": "2026-12-05T10:05:54.214Z",
+    "method": "GET",
+    "url": "/api/v1/audit-events?objectId=01a1be08-a8e8-7fc1-9a48-a068e637d578",
+    "requestId": "p10-int-01.6-06",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "eventId": "01a1be08-e380-7ebf-8e7f-ef445e78dcad",
+          "occurredAt": "2026-11-09T02:00:17Z",
+          "actorUserId": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
+          "actorRole": "CEO",
+          "action": "LEAVE_APPROVED_CEO",
+          "objectType": "LEAVE_REQUEST",
+          "objectId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+          "before": {
+            "status": "PENDING_CEO",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 12,
+            "usedDays": 0
+          },
+          "after": {
+            "status": "APPROVED",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 10,
+            "usedDays": 2,
+            "approvalId": "01a1be08-d7c8-7408-a5dc-31db67c00abc",
+            "ledgerEntryId": "01a1be08-dbb0-705b-bceb-c178d7d61bdf"
+          },
+          "result": "SUCCESS",
+          "reason": null,
+          "requestId": "p10-int-01.3-04",
+          "serviceVersion": "1.3.0"
+        },
+        {
+          "eventId": "01a1be08-c440-7e77-a5d5-e4b819f78186",
+          "occurredAt": "2026-11-09T02:00:09Z",
+          "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
+          "actorRole": "COO",
+          "action": "LEAVE_APPROVED_COO",
+          "objectType": "LEAVE_REQUEST",
+          "objectId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+          "before": {
+            "status": "PENDING_COO",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 12,
+            "usedDays": 0
+          },
+          "after": {
+            "status": "PENDING_CEO",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 12,
+            "usedDays": 0,
+            "approvalId": "01a1be08-c058-7408-94a9-46f3b6174375",
+            "ledgerEntryId": null
+          },
+          "result": "SUCCESS",
+          "reason": null,
+          "requestId": "p10-int-01.2-03",
+          "serviceVersion": "1.3.0"
+        },
+        {
+          "eventId": "01a1be08-b4a0-7e1d-97b7-fc6c6941ce3b",
+          "occurredAt": "2026-11-09T02:00:05Z",
+          "actorUserId": "0192f1a8-e45f-7a6b-9c7d-8e9f0a1b2c3d",
+          "actorRole": "EMPLOYEE",
+          "action": "LEAVE_SUBMITTED",
+          "objectType": "LEAVE_REQUEST",
+          "objectId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+          "before": null,
+          "after": {
+            "status": "PENDING_COO",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 12,
+            "usedDays": 0,
+            "ledgerEntryId": null
+          },
+          "result": "SUCCESS",
+          "reason": null,
+          "requestId": "p10-int-01.1-02",
+          "serviceVersion": "1.3.0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "INT-03.1",
+    "at": "2026-12-05T10:05:54.220Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests/01a1be08-a8e8-7fc1-9a48-a068e637d578/cancel",
+    "requestId": "p10-int-03.1-07",
+    "status": 200,
+    "body": {
+      "leaveRequestId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+      "status": "CANCELLED",
+      "cancelledAt": "2026-11-09T02:00:20Z"
+    }
+  },
+  {
+    "id": "INT-03.2",
+    "at": "2026-12-05T10:05:54.226Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-03.2-08",
+    "status": 200,
+    "body": {
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "items": []
+    }
+  },
+  {
+    "id": "INT-03.4",
+    "at": "2026-12-05T10:05:54.228Z",
+    "method": "GET",
+    "url": "/api/v1/audit-events?objectId=01a1be08-a8e8-7fc1-9a48-a068e637d578&action=LEAVE_CANCELLED",
+    "requestId": "p10-int-03.4-09",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "eventId": "01a1be08-fed8-798f-bd14-abc987b01ec1",
+          "occurredAt": "2026-11-09T02:00:24Z",
+          "actorUserId": "0192f1a8-e45f-7a6b-9c7d-8e9f0a1b2c3d",
+          "actorRole": "EMPLOYEE",
+          "action": "LEAVE_CANCELLED",
+          "objectType": "LEAVE_REQUEST",
+          "objectId": "01a1be08-a8e8-7fc1-9a48-a068e637d578",
+          "before": {
+            "status": "APPROVED",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 10,
+            "usedDays": 2
+          },
+          "after": {
+            "status": "CANCELLED",
+            "leaveType": "ANNUAL",
+            "startDate": "2026-11-23",
+            "endDate": "2026-11-24",
+            "workingDays": 2,
+            "remainingDays": 12,
+            "usedDays": 0,
+            "ledgerEntryId": "01a1be08-f708-748f-a9d4-f4023e842236"
+          },
+          "result": "SUCCESS",
+          "reason": null,
+          "requestId": "p10-int-03.1-07",
+          "serviceVersion": "1.3.0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "INT-03.6",
+    "at": "2026-12-05T10:05:54.237Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests",
+    "requestId": "p10-int-03.6-10",
+    "status": 201,
+    "body": {
+      "leaveRequestId": "01a1be09-0a90-7a0e-b7d7-21143a79d70b",
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "leaveType": "ANNUAL",
+      "startDate": "2026-11-30",
+      "endDate": "2026-12-01",
+      "workingDays": 2,
+      "status": "PENDING_COO",
+      "createdAt": "2026-11-09T02:00:25Z"
+    }
+  },
+  {
+    "id": "INT-03.7",
+    "at": "2026-12-05T10:05:54.240Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests/01a1be09-0a90-7a0e-b7d7-21143a79d70b/decisions",
+    "requestId": "p10-int-03.7-11",
+    "status": 200,
+    "body": {
+      "leaveRequestId": "01a1be09-0a90-7a0e-b7d7-21143a79d70b",
+      "status": "PENDING_CEO",
+      "stage": "COO",
+      "decidedBy": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
+      "decidedAt": "2026-11-09T02:00:31Z",
+      "reason": null
+    }
+  },
+  {
+    "id": "INT-03.8",
+    "at": "2026-12-05T10:05:54.242Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests/01a1be09-0a90-7a0e-b7d7-21143a79d70b/decisions",
+    "requestId": "p10-int-03.8-12",
+    "status": 200,
+    "body": {
+      "leaveRequestId": "01a1be09-0a90-7a0e-b7d7-21143a79d70b",
+      "status": "APPROVED",
+      "stage": "CEO",
+      "decidedBy": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
+      "decidedAt": "2026-11-09T02:00:37Z",
+      "reason": null
+    }
+  },
+  {
+    "id": "INT-03.9",
+    "at": "2026-12-05T10:05:54.248Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-03.9-13",
+    "status": 200,
+    "body": {
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "items": [
+        {
+          "leaveRequestId": "01a1be09-0a90-7a0e-b7d7-21143a79d70b",
+          "leaveType": "ANNUAL",
+          "startDate": "2026-11-30",
+          "endDate": "2026-12-01",
+          "workingDays": 2,
+          "workingDaysInRange": 1,
+          "status": "APPROVED",
+          "paid": true,
+          "approvedAt": "2026-11-09T02:00:37Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "INT-03.10",
+    "at": "2026-12-05T10:05:54.253Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-12-01&to=2026-12-31",
+    "requestId": "p10-int-03.10-14",
+    "status": 200,
+    "body": {
+      "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+      "items": [
+        {
+          "leaveRequestId": "01a1be09-0a90-7a0e-b7d7-21143a79d70b",
+          "leaveType": "ANNUAL",
+          "startDate": "2026-11-30",
+          "endDate": "2026-12-01",
+          "workingDays": 2,
+          "workingDaysInRange": 1,
+          "status": "APPROVED",
+          "paid": true,
+          "approvedAt": "2026-11-09T02:00:37Z"
+        }
+      ]
+    }
+  },
+  {
+    "id": "INT-02.1",
+    "at": "2026-12-05T10:05:54.271Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-02.1-15",
+    "status": 403,
+    "body": {
+      "code": "FORBIDDEN",
+      "message": "Anda tidak memiliki akses ke data ini."
+    }
+  },
+  {
+    "id": "INT-02.2",
+    "at": "2026-12-05T10:05:54.274Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-02.2-16",
+    "status": 401,
+    "body": {
+      "code": "UNAUTHORIZED",
+      "message": "Sesi berakhir, silakan login kembali."
+    }
+  },
+  {
+    "id": "INT-02.3",
+    "at": "2026-12-05T10:05:54.279Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-0000-7000-8000-000000000000&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-02.3-17",
+    "status": 404,
+    "body": {
+      "code": "EMPLOYEE_NOT_FOUND",
+      "message": "Karyawan tidak ditemukan di referensi karyawan."
+    }
+  },
+  {
+    "id": "INT-02.4",
+    "at": "2026-12-05T10:05:54.281Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-12-15",
+    "requestId": "p10-int-02.4-18",
+    "status": 400,
+    "body": {
+      "code": "RANGE_TOO_LONG",
+      "message": "Rentang tanggal maksimal 31 hari, termasuk tanggal awal dan akhir."
+    }
+  },
+  {
+    "id": "INT-02.5",
+    "at": "2026-12-05T10:05:54.291Z",
+    "method": "GET",
+    "url": "/api/v1/leave-status?employeeId=01929b4a-5f10-7a22-9d44-3c8f1b2e7a90&from=2026-11-01&to=2026-11-30",
+    "requestId": "p10-int-02.5-19",
+    "status": 503,
+    "body": {
+      "code": "REFERENCE_UNAVAILABLE",
+      "message": "Layanan referensi karyawan (Kelompok 2) tidak dapat dihubungi. Coba lagi beberapa saat."
+    }
+  },
+  {
+    "id": "INT-02.6",
+    "at": "2026-12-05T10:05:54.295Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests",
+    "requestId": "p10-int-02.6-20",
+    "status": 503,
+    "body": {
+      "code": "REFERENCE_UNAVAILABLE",
+      "message": "Layanan referensi karyawan (Kelompok 2) tidak dapat dihubungi. Coba lagi beberapa saat."
+    }
+  },
+  {
+    "id": "INT-02.7",
+    "at": "2026-12-05T10:05:54.298Z",
+    "method": "GET",
+    "url": "/api/v1/leave-requests?scope=mine",
+    "requestId": "p10-int-02.7-21",
+    "status": 200,
+    "body": {
+      "items": []
+    }
+  },
+  {
+    "id": "INT-04.1",
+    "at": "2026-12-05T10:05:54.312Z",
+    "method": "POST",
+    "url": "/api/v1/leave-requests",
+    "requestId": "p10-int-04.1-22",
+    "status": 403,
+    "body": {
+      "code": "FORBIDDEN",
+      "message": "Status kerja \"Karyawan\" dari referensi karyawan belum diatur untuk pengajuan cuti."
+    }
+  }
+]
