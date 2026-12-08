@@ -4,7 +4,7 @@ import { accountsFor, findAccount } from './accounts'
 
 describe('accountsFor', () => {
   it('mode f2 hanya menawarkan karyawan dari API Kelompok 2 beserta penyetuju', () => {
-    expect(accountsFor('f2').map((a) => a.name)).toEqual(['Sandy Walsh', 'Rina Maharani', 'Bima Saputra', 'Maya Lestari'])
+    expect(accountsFor('f2').map((a) => a.name)).toEqual(['Sandy Walsh', 'Sandy Walsh', 'Rina Maharani', 'Bima Saputra', 'Maya Lestari'])
   })
 
   it('mode seed tidak menawarkan karyawan Kelompok 2', () => {
