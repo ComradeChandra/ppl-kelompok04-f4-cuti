@@ -4,7 +4,7 @@
     "method": "GET",
     "url": "/api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 200,
-    "requestId": "01a2511f-ba07-7fe7-be8f-00e4c8d71694",
+    "requestId": "01a254bc-3cb5-7396-a76b-048f7b5e1c27",
     "body": {
       "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
       "employeeId": "EMP-001",
@@ -27,7 +27,7 @@
     "method": "GET",
     "url": "/api/v1/leave-balances/EMP-001?year=2026",
     "status": 200,
-    "requestId": "01a2511f-ba1e-7b71-b9d1-d2b93c36f787",
+    "requestId": "01a254bc-3cd1-7d20-83a5-fad783898ade",
     "body": {
       "employeeId": "EMP-001",
       "year": 2026,
@@ -61,7 +61,7 @@
     "method": "POST",
     "url": "/api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/decisions",
     "status": 200,
-    "requestId": "01a2511f-ba5c-736d-941a-eabebd8a8326",
+    "requestId": "01a254bc-3cf2-7771-9088-e84dda446bf7",
     "body": {
       "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
       "status": "APPROVED",
@@ -76,11 +76,11 @@
     "method": "GET",
     "url": "/api/v1/audit-events?objectId=0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 200,
-    "requestId": "01a2511f-ba64-787c-807f-30a3429725c9",
+    "requestId": "01a254bc-3d01-7ac8-ac23-11a0a548961d",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-cc10-75bd-acbe-5d1c330b1b7a",
+          "eventId": "01a1be08-cc10-7bd2-8389-b07426321e7f",
           "occurredAt": "2026-11-09T02:00:11Z",
           "actorUserId": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
           "actorRole": "CEO",
@@ -104,16 +104,16 @@
             "workingDays": 3,
             "remainingDays": 6,
             "usedDays": 6,
-            "approvalId": "01a1be08-c058-7b5b-83b4-9b56b2b91cb4",
-            "ledgerEntryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f"
+            "approvalId": "01a1be08-c058-752e-8752-a95a8485f6ad",
+            "ledgerEntryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8"
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-ba5c-736d-941a-eabebd8a8326",
+          "requestId": "01a254bc-3cf2-7771-9088-e84dda446bf7",
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-acd0-7af2-a46f-1f5ed4945eed",
+          "eventId": "01a1be08-acd0-780f-a2c9-6dac4120e186",
           "occurredAt": "2026-11-09T02:00:03Z",
           "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
           "actorRole": "COO",
@@ -137,7 +137,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "approvalId": "01a1be08-a8e8-7f94-becc-88fedd217c60",
+            "approvalId": "01a1be08-a8e8-7ef6-a515-0c34a595cb64",
             "ledgerEntryId": null
           },
           "result": "SUCCESS",
@@ -153,13 +153,13 @@
     "method": "GET",
     "url": "/api/v1/leave-balances/EMP-001/ledger?year=2026",
     "status": 200,
-    "requestId": "01a2511f-ba6b-70bf-9a8b-67fc4697ab05",
+    "requestId": "01a254bc-3d0b-7a29-9a32-c9631ce65561",
     "body": {
       "employeeId": "EMP-001",
       "year": 2026,
       "items": [
         {
-          "entryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f",
+          "entryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8",
           "entryType": "USAGE",
           "changeDays": -3,
           "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
@@ -193,7 +193,7 @@
     "method": "POST",
     "url": "/api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b/cancel",
     "status": 403,
-    "requestId": "01a2511f-ba86-768d-86c9-b23aa90b039f",
+    "requestId": "01a254bc-3d2e-70de-84d6-feb4f33a167d",
     "body": {
       "code": "FORBIDDEN",
       "message": "Anda tidak memiliki akses ke data ini."
@@ -216,11 +216,11 @@
     "method": "GET",
     "url": "/api/v1/audit-events?objectId=0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 200,
-    "requestId": "01a2511f-babc-76e2-881b-6bcdea455786",
+    "requestId": "01a254bc-3d44-7a33-ba78-57e7484e7403",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-e768-7470-8849-037c5db78318",
+          "eventId": "01a1be08-e768-7429-b4dc-e33e21c5c78d",
           "occurredAt": "2026-11-09T02:00:18Z",
           "actorUserId": "0192f1a8-9f0a-7b1c-8d2e-3f4a5b6c7d8e",
           "actorRole": "EMPLOYEE",
@@ -244,7 +244,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "ledgerEntryId": "01a1be08-df98-7a64-b66f-969b62ec7ae6"
+            "ledgerEntryId": "01a1be08-df98-7018-a214-02abc1cbb928"
           },
           "result": "SUCCESS",
           "reason": null,
@@ -252,7 +252,7 @@
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-cc10-75bd-acbe-5d1c330b1b7a",
+          "eventId": "01a1be08-cc10-7bd2-8389-b07426321e7f",
           "occurredAt": "2026-11-09T02:00:11Z",
           "actorUserId": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
           "actorRole": "CEO",
@@ -276,16 +276,16 @@
             "workingDays": 3,
             "remainingDays": 6,
             "usedDays": 6,
-            "approvalId": "01a1be08-c058-7b5b-83b4-9b56b2b91cb4",
-            "ledgerEntryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f"
+            "approvalId": "01a1be08-c058-752e-8752-a95a8485f6ad",
+            "ledgerEntryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8"
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-ba5c-736d-941a-eabebd8a8326",
+          "requestId": "01a254bc-3cf2-7771-9088-e84dda446bf7",
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-acd0-7af2-a46f-1f5ed4945eed",
+          "eventId": "01a1be08-acd0-780f-a2c9-6dac4120e186",
           "occurredAt": "2026-11-09T02:00:03Z",
           "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
           "actorRole": "COO",
@@ -309,7 +309,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "approvalId": "01a1be08-a8e8-7f94-becc-88fedd217c60",
+            "approvalId": "01a1be08-a8e8-7ef6-a515-0c34a595cb64",
             "ledgerEntryId": null
           },
           "result": "SUCCESS",
@@ -325,9 +325,9 @@
     "method": "POST",
     "url": "/api/v1/leave-requests",
     "status": 201,
-    "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+    "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
     "body": {
-      "leaveRequestId": "01a1be08-f320-7581-839c-daa1a280195d",
+      "leaveRequestId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
       "employeeId": "EMP-003",
       "leaveType": "ANNUAL",
       "startDate": "2026-11-30",
@@ -340,9 +340,9 @@
   {
     "no": "AU-03b",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 403,
-    "requestId": "01a2511f-bacb-772e-8ea0-856d1b0b4ac8",
+    "requestId": "01a254bc-3d5a-7dfa-902c-cc9be39795bf",
     "body": {
       "code": "FORBIDDEN",
       "message": "Anda tidak memiliki akses ke data ini."
@@ -351,9 +351,9 @@
   {
     "no": "AU-03c",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 422,
-    "requestId": "01a2511f-bace-71a6-9faf-0abbd6cff2a3",
+    "requestId": "01a254bc-3d60-7107-84ba-a1a3b644547f",
     "body": {
       "code": "REASON_REQUIRED",
       "message": "Alasan penolakan wajib diisi."
@@ -362,9 +362,9 @@
   {
     "no": "AU-03d",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 409,
-    "requestId": "01a2511f-bad2-7ad2-94ca-f964908bb449",
+    "requestId": "01a254bc-3d65-794b-92d8-9a2acd14ef94",
     "body": {
       "code": "INVALID_STATE",
       "message": "Pengajuan ini sudah diproses. Muat ulang halaman."
@@ -373,19 +373,19 @@
   {
     "no": "AU-03e",
     "method": "GET",
-    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bad4-7079-bce8-97187ee88da6",
+    "requestId": "01a254bc-3d68-7e2c-aaa3-60a28d93d00d",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-fed8-74fa-822f-a6c31282c861",
+          "eventId": "01a1be08-fed8-7ef6-b94a-1146836281cc",
           "occurredAt": "2026-11-09T02:00:24Z",
           "actorUserId": "0192f1a8-b12c-7d3e-8f4a-5b6c7d8e9f0a",
           "actorRole": "EMPLOYEE",
           "action": "LEAVE_SUBMITTED",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": null,
           "after": {
             "status": "PENDING_COO",
@@ -399,7 +399,7 @@
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+          "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
           "serviceVersion": "1.3.1"
         }
       ]
@@ -410,7 +410,7 @@
     "method": "GET",
     "url": "/api/v1/audit-events",
     "status": 403,
-    "requestId": "01a2511f-bad7-7763-8f4a-2a659b32a6cf",
+    "requestId": "01a254bc-3d6c-7b0a-91a0-a3467e46a27c",
     "body": {
       "code": "FORBIDDEN",
       "message": "Jejak audit hanya dapat dibuka oleh HR, COO, dan CEO."
@@ -421,7 +421,7 @@
     "method": "GET",
     "url": "/api/v1/audit-events",
     "status": 403,
-    "requestId": "01a2511f-bad9-7920-83f4-5a3da2013df8",
+    "requestId": "01a254bc-3d6f-7328-86ef-f725a6253f2f",
     "body": {
       "code": "FORBIDDEN",
       "message": "Jejak audit hanya dapat dibuka oleh HR, COO, dan CEO."
@@ -432,17 +432,17 @@
     "method": "GET",
     "url": "/api/v1/audit-events?limit=5",
     "status": 200,
-    "requestId": "01a2511f-badd-7ca7-a403-24a1ab2c5287",
+    "requestId": "01a254bc-3d75-7218-a8fa-362b352d5318",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-fed8-74fa-822f-a6c31282c861",
+          "eventId": "01a1be08-fed8-7ef6-b94a-1146836281cc",
           "occurredAt": "2026-11-09T02:00:24Z",
           "actorUserId": "0192f1a8-b12c-7d3e-8f4a-5b6c7d8e9f0a",
           "actorRole": "EMPLOYEE",
           "action": "LEAVE_SUBMITTED",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": null,
           "after": {
             "status": "PENDING_COO",
@@ -456,11 +456,11 @@
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+          "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-e768-7470-8849-037c5db78318",
+          "eventId": "01a1be08-e768-7429-b4dc-e33e21c5c78d",
           "occurredAt": "2026-11-09T02:00:18Z",
           "actorUserId": "0192f1a8-9f0a-7b1c-8d2e-3f4a5b6c7d8e",
           "actorRole": "EMPLOYEE",
@@ -484,7 +484,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "ledgerEntryId": "01a1be08-df98-7a64-b66f-969b62ec7ae6"
+            "ledgerEntryId": "01a1be08-df98-7018-a214-02abc1cbb928"
           },
           "result": "SUCCESS",
           "reason": null,
@@ -492,7 +492,7 @@
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-cc10-75bd-acbe-5d1c330b1b7a",
+          "eventId": "01a1be08-cc10-7bd2-8389-b07426321e7f",
           "occurredAt": "2026-11-09T02:00:11Z",
           "actorUserId": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
           "actorRole": "CEO",
@@ -516,16 +516,16 @@
             "workingDays": 3,
             "remainingDays": 6,
             "usedDays": 6,
-            "approvalId": "01a1be08-c058-7b5b-83b4-9b56b2b91cb4",
-            "ledgerEntryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f"
+            "approvalId": "01a1be08-c058-752e-8752-a95a8485f6ad",
+            "ledgerEntryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8"
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-ba5c-736d-941a-eabebd8a8326",
+          "requestId": "01a254bc-3cf2-7771-9088-e84dda446bf7",
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-acd0-7af2-a46f-1f5ed4945eed",
+          "eventId": "01a1be08-acd0-780f-a2c9-6dac4120e186",
           "occurredAt": "2026-11-09T02:00:03Z",
           "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
           "actorRole": "COO",
@@ -549,7 +549,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "approvalId": "01a1be08-a8e8-7f94-becc-88fedd217c60",
+            "approvalId": "01a1be08-a8e8-7ef6-a515-0c34a595cb64",
             "ledgerEntryId": null
           },
           "result": "SUCCESS",
@@ -565,7 +565,7 @@
     "method": "DELETE",
     "url": "/api/v1/audit-events",
     "status": 404,
-    "requestId": "01a2511f-bae1-77e7-a9cf-7af0affb9e08",
+    "requestId": "01a254bc-3d7a-74bb-9ba2-259933e74ae1",
     "body": {
       "code": "NOT_FOUND",
       "message": "Endpoint tidak ditemukan."
@@ -576,7 +576,7 @@
     "method": "GET",
     "url": "/api/v1/leave-requests/0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 200,
-    "requestId": "01a2511f-bbca-76d6-bcc9-fd65865f89b5",
+    "requestId": "01a254bc-3e6f-7979-bdf4-eb87580ea713",
     "body": {
       "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
       "employeeId": "EMP-001",
@@ -612,11 +612,11 @@
     "method": "GET",
     "url": "/api/v1/audit-events?objectId=0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 200,
-    "requestId": "01a2511f-bbd2-733c-ab8c-b1fc9820200a",
+    "requestId": "01a254bc-3e79-7c36-b286-f510ad44f222",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-e768-7470-8849-037c5db78318",
+          "eventId": "01a1be08-e768-7429-b4dc-e33e21c5c78d",
           "occurredAt": "2026-11-09T02:00:18Z",
           "actorUserId": "0192f1a8-9f0a-7b1c-8d2e-3f4a5b6c7d8e",
           "actorRole": "EMPLOYEE",
@@ -640,7 +640,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "ledgerEntryId": "01a1be08-df98-7a64-b66f-969b62ec7ae6"
+            "ledgerEntryId": "01a1be08-df98-7018-a214-02abc1cbb928"
           },
           "result": "SUCCESS",
           "reason": null,
@@ -648,7 +648,7 @@
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-cc10-75bd-acbe-5d1c330b1b7a",
+          "eventId": "01a1be08-cc10-7bd2-8389-b07426321e7f",
           "occurredAt": "2026-11-09T02:00:11Z",
           "actorUserId": "0192f1a3-3c5d-7e61-8f7a-1b2c3d4e5f6a",
           "actorRole": "CEO",
@@ -672,16 +672,16 @@
             "workingDays": 3,
             "remainingDays": 6,
             "usedDays": 6,
-            "approvalId": "01a1be08-c058-7b5b-83b4-9b56b2b91cb4",
-            "ledgerEntryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f"
+            "approvalId": "01a1be08-c058-752e-8752-a95a8485f6ad",
+            "ledgerEntryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8"
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-ba5c-736d-941a-eabebd8a8326",
+          "requestId": "01a254bc-3cf2-7771-9088-e84dda446bf7",
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-acd0-7af2-a46f-1f5ed4945eed",
+          "eventId": "01a1be08-acd0-780f-a2c9-6dac4120e186",
           "occurredAt": "2026-11-09T02:00:03Z",
           "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
           "actorRole": "COO",
@@ -705,7 +705,7 @@
             "workingDays": 3,
             "remainingDays": 9,
             "usedDays": 3,
-            "approvalId": "01a1be08-a8e8-7f94-becc-88fedd217c60",
+            "approvalId": "01a1be08-a8e8-7ef6-a515-0c34a595cb64",
             "ledgerEntryId": null
           },
           "result": "SUCCESS",
@@ -721,13 +721,13 @@
     "method": "GET",
     "url": "/api/v1/leave-balances/EMP-001/ledger?year=2026",
     "status": 200,
-    "requestId": "01a2511f-bbd8-7be1-ac07-4a5240367ca0",
+    "requestId": "01a254bc-3e7d-7255-830b-eb14b8b87527",
     "body": {
       "employeeId": "EMP-001",
       "year": 2026,
       "items": [
         {
-          "entryId": "01a1be08-df98-7a64-b66f-969b62ec7ae6",
+          "entryId": "01a1be08-df98-7018-a214-02abc1cbb928",
           "entryType": "REFUND",
           "changeDays": 3,
           "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
@@ -736,7 +736,7 @@
           "createdAt": "2026-11-09T02:00:16Z"
         },
         {
-          "entryId": "01a1be08-c440-7ca3-8f65-8d0fb687b93f",
+          "entryId": "01a1be08-c440-77f6-bf94-1bcef0e17bf8",
           "entryType": "USAGE",
           "changeDays": -3,
           "leaveRequestId": "0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
@@ -770,7 +770,7 @@
     "method": "GET",
     "url": "/api/v1/audit-events?objectId=0192f1b2-3c4d-7e5f-9a6b-7c8d9e0f1a2b",
     "status": 403,
-    "requestId": "01a2511f-bbea-7a92-afe3-23ca2a31a1b5",
+    "requestId": "01a254bc-3e95-7534-9052-5806a861af93",
     "body": {
       "code": "FORBIDDEN",
       "message": "Jejak audit hanya dapat dibuka oleh HR, COO, dan CEO."
@@ -781,7 +781,7 @@
     "method": "GET",
     "url": "/health",
     "status": 200,
-    "requestId": "01a2511f-bc80-74e0-ada5-1af4dc888daa",
+    "requestId": "01a254bc-3f35-764e-9772-17e48605e18a",
     "body": {
       "status": "ok",
       "service": "f4-cuti",
@@ -797,19 +797,19 @@
   {
     "no": "AU-05b",
     "method": "GET",
-    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bc89-7d07-a207-b01b1dff8657",
+    "requestId": "01a254bc-3f3c-73f3-a1d3-4b328587a8e4",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-fed8-74fa-822f-a6c31282c861",
+          "eventId": "01a1be08-fed8-7ef6-b94a-1146836281cc",
           "occurredAt": "2026-11-09T02:00:24Z",
           "actorUserId": "0192f1a8-b12c-7d3e-8f4a-5b6c7d8e9f0a",
           "actorRole": "EMPLOYEE",
           "action": "LEAVE_SUBMITTED",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": null,
           "after": {
             "status": "PENDING_COO",
@@ -823,7 +823,7 @@
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+          "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
           "serviceVersion": "1.3.1"
         }
       ]
@@ -832,7 +832,7 @@
   {
     "no": "AU-05c",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 500,
     "requestId": "P9-AU05-GAGAL",
     "body": {
@@ -843,11 +843,11 @@
   {
     "no": "AU-05d",
     "method": "GET",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bc97-7872-bbbf-b09cb4c975e1",
+    "requestId": "01a254bc-3f46-7183-9fa2-4c6eb0200112",
     "body": {
-      "leaveRequestId": "01a1be08-f320-7581-839c-daa1a280195d",
+      "leaveRequestId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
       "employeeId": "EMP-003",
       "employeeName": "Sinta Maharani",
       "leaveType": "ANNUAL",
@@ -866,19 +866,19 @@
   {
     "no": "AU-05e",
     "method": "GET",
-    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bc9b-7720-b7a9-20463ac861d0",
+    "requestId": "01a254bc-3f49-7c92-88b6-dff702f127f5",
     "body": {
       "items": [
         {
-          "eventId": "01a1be08-fed8-74fa-822f-a6c31282c861",
+          "eventId": "01a1be08-fed8-7ef6-b94a-1146836281cc",
           "occurredAt": "2026-11-09T02:00:24Z",
           "actorUserId": "0192f1a8-b12c-7d3e-8f4a-5b6c7d8e9f0a",
           "actorRole": "EMPLOYEE",
           "action": "LEAVE_SUBMITTED",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": null,
           "after": {
             "status": "PENDING_COO",
@@ -892,7 +892,7 @@
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+          "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
           "serviceVersion": "1.3.1"
         }
       ]
@@ -901,11 +901,11 @@
   {
     "no": "AU-05g",
     "method": "GET",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bd32-75a3-be86-0cf03d8d153b",
+    "requestId": "01a254bc-3ff8-7177-91aa-373c6291ac3e",
     "body": {
-      "leaveRequestId": "01a1be08-f320-7581-839c-daa1a280195d",
+      "leaveRequestId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
       "employeeId": "EMP-003",
       "employeeName": "Sinta Maharani",
       "leaveType": "ANNUAL",
@@ -924,11 +924,11 @@
   {
     "no": "AU-05i",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 200,
     "requestId": "P9-AU05-PULIH",
     "body": {
-      "leaveRequestId": "01a1be08-f320-7581-839c-daa1a280195d",
+      "leaveRequestId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
       "status": "PENDING_CEO",
       "stage": "COO",
       "decidedBy": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
@@ -939,7 +939,7 @@
   {
     "no": "AU-06a",
     "method": "POST",
-    "url": "/api/v1/leave-requests/01a1be08-f320-7581-839c-daa1a280195d/decisions",
+    "url": "/api/v1/leave-requests/01a1be08-f320-7e2a-9ad3-90b6d4504a3e/decisions",
     "status": 409,
     "requestId": "P9-AU06-ULANG",
     "body": {
@@ -950,19 +950,19 @@
   {
     "no": "AU-06b",
     "method": "GET",
-    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7581-839c-daa1a280195d",
+    "url": "/api/v1/audit-events?objectId=01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
     "status": 200,
-    "requestId": "01a2511f-bd70-7f74-bbb2-e7e6900c37fc",
+    "requestId": "01a254bc-400f-7c45-9abb-546cc838e5b6",
     "body": {
       "items": [
         {
-          "eventId": "01a1be09-0e78-7b7a-a125-00ccb0fbdfca",
+          "eventId": "01a1be09-0e78-733f-8b53-f8a115a57a9c",
           "occurredAt": "2026-11-09T02:00:28Z",
           "actorUserId": "0192f1a3-2b4c-7d50-9e6f-0a1b2c3d4e5f",
           "actorRole": "COO",
           "action": "LEAVE_APPROVED_COO",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": {
             "status": "PENDING_COO",
             "leaveType": "ANNUAL",
@@ -980,7 +980,7 @@
             "workingDays": 1,
             "remainingDays": 12,
             "usedDays": 0,
-            "approvalId": "01a1be09-0a90-75b0-a40e-ba0c918af872",
+            "approvalId": "01a1be09-0a90-7c18-bdb5-dfd630698262",
             "ledgerEntryId": null
           },
           "result": "SUCCESS",
@@ -989,13 +989,13 @@
           "serviceVersion": "1.3.1"
         },
         {
-          "eventId": "01a1be08-fed8-74fa-822f-a6c31282c861",
+          "eventId": "01a1be08-fed8-7ef6-b94a-1146836281cc",
           "occurredAt": "2026-11-09T02:00:24Z",
           "actorUserId": "0192f1a8-b12c-7d3e-8f4a-5b6c7d8e9f0a",
           "actorRole": "EMPLOYEE",
           "action": "LEAVE_SUBMITTED",
           "objectType": "LEAVE_REQUEST",
-          "objectId": "01a1be08-f320-7581-839c-daa1a280195d",
+          "objectId": "01a1be08-f320-7e2a-9ad3-90b6d4504a3e",
           "before": null,
           "after": {
             "status": "PENDING_COO",
@@ -1009,7 +1009,7 @@
           },
           "result": "SUCCESS",
           "reason": null,
-          "requestId": "01a2511f-bac2-729d-a935-051d0a2d842c",
+          "requestId": "01a254bc-3d4d-7204-b58a-6d4c714e7020",
           "serviceVersion": "1.3.1"
         }
       ]
@@ -1020,7 +1020,7 @@
     "method": "POST",
     "url": "/api/v1/leave-requests",
     "status": 422,
-    "requestId": "01a2511f-bd75-7b3a-a3b9-6219e804bade",
+    "requestId": "01a254bc-4014-7516-88ce-f2bac034ff7f",
     "body": {
       "code": "MATERNITY_LIMIT",
       "message": "Cuti hamil/melahirkan maksimal 3 bulan, sehingga tanggal akhir paling lambat 2027-04-03."
@@ -1031,7 +1031,7 @@
     "method": "POST",
     "url": "/api/v1/leave-requests",
     "status": 422,
-    "requestId": "01a2511f-bd7e-77f2-9e33-5d3ebd11f5b8",
+    "requestId": "01a254bc-4019-7cf4-b053-ec522b14d1bd",
     "body": {
       "code": "MATERNITY_LIMIT",
       "message": "Cuti hamil/melahirkan maksimal 3 bulan, sehingga tanggal akhir paling lambat 2027-04-03."
@@ -1042,9 +1042,9 @@
     "method": "POST",
     "url": "/api/v1/leave-requests",
     "status": 201,
-    "requestId": "01a2511f-bd82-7b09-81ea-4895ece3cdf3",
+    "requestId": "01a254bc-401d-7a93-9a10-1a2e3fa0b191",
     "body": {
-      "leaveRequestId": "01a1be09-2200-7956-915b-5b0d4f12392f",
+      "leaveRequestId": "01a1be09-2200-761e-97bf-89c59a60bd72",
       "employeeId": "EMP-003",
       "leaveType": "MATERNITY",
       "startDate": "2027-01-04",
